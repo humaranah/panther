@@ -24,7 +24,7 @@
       ${link("now-playing", "EE8D", "Now Playing")}
       ${link("library", "EB38", "Library")}
       <div class="submenu">${["Songs", "Albums", "Artists", "Genres"]
-        .map(s => `<a class="nav-item" href="library.html?theme=${theme}">${s}</a>`).join("")}</div>
+        .map(s => `<a class="nav-item" href="library.html?theme=${theme}&section=${s.toLowerCase()}">${s}</a>`).join("")}</div>
       ${link("playlists", "EB7A", "Playlists")}
       ${link("settings", "F00F", "Settings", "settings")}
     </nav>`);

@@ -10,13 +10,13 @@
 </head>
 <body data-page="library">
   <main class="content">
-    <div class="tabview">
-      <button class="tab selected"><i class="icon">&#xEC90;</i>Songs</button>
-      <button class="tab"><i class="icon">&#xE025;</i>Albums</button>
-      <button class="tab"><i class="icon">&#xEDB3;</i>Artists</button>
-      <button class="tab"><i class="icon">&#xF283;</i>Genres</button>
+    <div class="tabview" role="tablist">
+      <button class="tab" role="tab" data-section="songs"><i class="icon">&#xEC90;</i>Songs</button>
+      <button class="tab" role="tab" data-section="albums"><i class="icon">&#xE025;</i>Albums</button>
+      <button class="tab" role="tab" data-section="artists"><i class="icon">&#xEDB3;</i>Artists</button>
+      <button class="tab" role="tab" data-section="genres"><i class="icon">&#xF283;</i>Genres</button>
     </div>
-    <section class="page">
+    <section class="page" id="songs" role="tabpanel">
       <div class="list-header"><span>#</span><span>Title</span><span>Artist</span><span>Album</span><span>Time</span></div>
       <div>
         <div class="list-item playing"><span><i class="icon">&#xF109;</i></span><span>Midnight Prowl</span><span>The Night Cats</span><span>Black Fur</span><span>4:02</span></div>
@@ -26,7 +26,26 @@
         <div class="list-item"><span>5</span><span>A Very Long Track Title to Check How Trimming Behaves in the List (Remastered)</span><span>Rainforest Unit</span><span>Understory</span><span>2:57</span></div>
       </div>
     </section>
+    <section class="page" id="albums" role="tabpanel" hidden>
+      <div class="gridview">
+        <div class="tile"><div class="art"><i class="icon">&#xE025;</i></div><div class="strong">Black Fur</div><div class="caption">The Night Cats · 3 songs</div></div>
+        <div class="tile"><div class="art"><i class="icon">&#xE025;</i></div><div class="strong">Understory</div><div class="caption">Rainforest Unit · 2 songs</div></div>
+      </div>
+    </section>
+    <section class="page" id="artists" role="tabpanel" hidden>
+      <div class="gridview">
+        <div class="tile"><div class="art"><i class="icon">&#xEDB3;</i></div><div class="strong">The Night Cats</div><div class="caption">1 album · 3 songs</div></div>
+        <div class="tile"><div class="art"><i class="icon">&#xEDB3;</i></div><div class="strong">Rainforest Unit</div><div class="caption">1 album · 2 songs</div></div>
+      </div>
+    </section>
+    <section class="page" id="genres" role="tabpanel" hidden>
+      <div class="gridview">
+        <div class="tile"><div class="art"><i class="icon">&#xF283;</i></div><div class="strong">Jazz</div><div class="caption">3 songs</div></div>
+        <div class="tile"><div class="art"><i class="icon">&#xF283;</i></div><div class="strong">Ambient</div><div class="caption">2 songs</div></div>
+      </div>
+    </section>
   </main>
   <script src="../js/shell.js"></script>
+  <script src="../js/library.js"></script>
 </body>
 </html>

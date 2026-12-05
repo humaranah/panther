@@ -9,6 +9,7 @@ HTML/CSS estático que imita WinUI 3. Sin build ni dependencias: abre `index.htm
 | `index.html` | Visor: pantalla, ancho de ventana y tema |
 | `screens/` | Una página por pantalla (solo el contenido del `Frame`) |
 | `js/shell.js` | Barra de título, `NavigationView` y `PlayerControl` |
+| `js/library.js` | Cambio de sección en Library |
 | `js/settings.js` | Interacción simulada de las carpetas de música |
 | `css/tokens.css` | Colores, radios y fuentes con los nombres de WinUI |
 | `css/controls.css` | Controles reutilizables |
