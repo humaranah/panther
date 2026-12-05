@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panther · Mockups</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/controls.css">
+  <style>
+    body { height: 100vh; display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .stage { flex: 1; min-height: 0; overflow: auto; }
+    iframe { display: block; margin: auto; height: 100%; max-width: none;
+             border: 1px solid var(--control-strong); border-radius: var(--radius-overlay); }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <h1 class="subtitle">Panther mockups</h1>
+    <select class="combobox" id="screen">
+      <option value="now-playing">Now Playing</option>
+      <option value="library">Library</option>
+      <option value="playlists">Playlists</option>
+      <option value="settings">Settings</option>
+    </select>
+    <select class="combobox" id="width">
+      <option value="1100px">Escritorio (1100)</option>
+      <option value="600px">Umbral (600)</option>
+      <option value="360px">Compacto (360)</option>
+      <option value="100%">Ancho completo</option>
+    </select>
+    <select class="combobox" id="theme">
+      <option value="light">Claro</option>
+      <option value="dark">Oscuro</option>
+    </select>
+  </div>
+  <div class="stage"><iframe id="frame" title="Mockup"></iframe></div>
+  <script>
+    const $ = id => document.getElementById(id);
+    function render() {
+      document.documentElement.dataset.theme = $("theme").value;
+      $("frame").style.width = $("width").value;
+      const src = `screens/${$("screen").value}.html?theme=${$("theme").value}`;
+      if ($("frame").getAttribute("src") !== src) $("frame").src = src;
+    }
+    if (matchMedia("(prefers-color-scheme: dark)").matches) $("theme").value = "dark";
+    for (const id of ["screen", "width", "theme"]) $(id).onchange = render;
+    render();
+  </script>
+</body>
+</html>

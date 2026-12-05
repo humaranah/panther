@@ -1,0 +1,44 @@
+/* Fuentes e identidad visual. Los nombres siguen a los recursos de WinUI 3. */
+@font-face {
+  font-family: "FluentSystemIcons";
+  src: url("../../source/Panther.App.Windows/Assets/Fonts/FluentSystemIcons-Resizable.ttf");
+}
+
+:root {
+  color-scheme: light;
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+
+  --accent: #005fb8;                                 /* AccentFillColorDefault */
+  --on-accent: #ffffff;                              /* TextOnAccentFillColorPrimary */
+  --text-primary: rgba(0, 0, 0, .896);               /* TextFillColorPrimary */
+  --text-secondary: rgba(0, 0, 0, .606);             /* TextFillColorSecondary */
+  --mica: #f3f3f3;                                   /* SolidBackgroundFillColorBase */
+  --layer: rgba(255, 255, 255, .5);                  /* LayerFillColorDefault */
+  --card: rgba(255, 255, 255, .7);                   /* CardBackgroundFillColorDefault */
+  --control: rgba(255, 255, 255, .7);                /* ControlFillColorDefault */
+  --control-hover: rgba(249, 249, 249, .5);          /* ControlFillColorSecondary */
+  --control-strong: rgba(0, 0, 0, .45);              /* ControlStrongFillColorDefault */
+  --subtle-hover: rgba(0, 0, 0, .037);               /* SubtleFillColorSecondary */
+  --stroke: rgba(0, 0, 0, .08);                      /* ControlStrokeColorDefault */
+  --thumb: #ffffff;
+
+  --radius-control: 4px;                             /* ControlCornerRadius */
+  --radius-overlay: 8px;                             /* OverlayCornerRadius */
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --accent: #60cdff;
+  --on-accent: #000000;
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, .786);
+  --mica: #202020;
+  --layer: rgba(58, 58, 58, .3);
+  --card: rgba(255, 255, 255, .051);
+  --control: rgba(255, 255, 255, .061);
+  --control-hover: rgba(255, 255, 255, .084);
+  --control-strong: rgba(255, 255, 255, .545);
+  --subtle-hover: rgba(255, 255, 255, .061);
+  --stroke: rgba(255, 255, 255, .07);
+  --thumb: #454545;
+}

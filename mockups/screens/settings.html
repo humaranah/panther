@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panther · Settings</title>
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/controls.css">
+  <link rel="stylesheet" href="../css/app.css">
+</head>
+<body data-page="settings">
+  <main class="content">
+    <section class="page">
+      <h1 class="title">Settings</h1>
+      <h2 class="strong">Library</h2>
+      <details class="expander" open>
+        <summary class="settings-card">
+          <span>Music folders<br><span class="caption" id="folder-count"></span></span>
+          <i class="icon chevron">&#xE488;</i>
+        </summary>
+        <div id="folders">
+          <div class="expander-item">
+            <i class="icon">&#xE8EB;</i><span class="path">C:\Users\Me\Music</span>
+            <button class="button remove" title="Remove folder" aria-label="Remove folder"><i class="icon">&#xE66D;</i></button>
+          </div>
+          <div class="expander-item">
+            <i class="icon">&#xE8EB;</i><span class="path">D:\Music\A very long folder name to check trimming\Lossless\Archive</span>
+            <button class="button remove" title="Remove folder" aria-label="Remove folder"><i class="icon">&#xE66D;</i></button>
+          </div>
+        </div>
+        <div class="expander-item">
+          <button class="button" id="add-folder"><i class="icon">&#xE8ED;</i>Add folder</button>
+        </div>
+      </details>
+      <template id="folder-row"><div class="expander-item">
+            <i class="icon">&#xE8EB;</i><span class="path"></span>
+            <button class="button remove" title="Remove folder" aria-label="Remove folder"><i class="icon">&#xE66D;</i></button>
+          </div></template>
+      <div class="settings-card">
+        <span>Update library<br><span class="caption" id="scan-status" role="status">Last updated: yesterday</span></span>
+        <button class="button" id="refresh"><i class="icon">&#xE171;</i>Refresh now</button>
+      </div>
+      <h2 class="strong">Audio</h2>
+      <label class="settings-card">
+        <span>Output device<br><span class="caption">Preferred device for playback</span></span>
+        <select class="combobox"><option>System default</option><option>USB DAC</option></select>
+      </label>
+      <label class="settings-card">
+        <span>Exclusive mode<br><span class="caption">Bypass the system mixer when possible</span></span>
+        <select class="combobox"><option>Prefer exclusive</option><option>Prefer shared</option><option>System decides</option></select>
+      </label>
+      <label class="settings-card">
+        <span>Allow resampling<br><span class="caption">Convert when the device does not support the source rate</span></span>
+        <input type="checkbox" class="toggle" checked>
+      </label>
+      <label class="settings-card">
+        <span>Resample quality</span>
+        <select class="combobox"><option>Sinc 32</option></select>
+      </label>
+    </section>
+  </main>
+  <script src="../js/shell.js"></script>
+  <script src="../js/settings.js"></script>
+</body>
+</html>
