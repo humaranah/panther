@@ -4,7 +4,7 @@
   const count = document.getElementById("folder-count");
   const refresh = document.getElementById("refresh");
   const status = document.getElementById("scan-status");
-  const samples = ["D:\FLAC", "E:\Vinyl rips", "C:\Users\Public\Music"];
+  const samples = [String.raw`D:\FLAC`, String.raw`E:\Vinyl rips`, String.raw`C:\Users\Public\Music`];
 
   const updateCount = () => {
     const total = list.children.length;
