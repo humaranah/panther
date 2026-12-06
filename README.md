@@ -68,4 +68,4 @@ Open `panther.slnx` in Visual Studio, set `Panther.App.Windows` as the startup p
 
 ## License
 
-Panther is distributed under the [GNU General Public License v3.0](LICENSE).
+Panther is distributed under the [GNU General Public License v3.0](LICENSE). Third-party components are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
