@@ -20,7 +20,7 @@
                     Spacing="16">
             <Border Width="200" Height="200"
                     CornerRadius="8"
-                    Background="{ThemeResource SystemFillColorAttentionBackgroundBrush}"/>
+                    Background="{ThemeResource SystemFillColorNeutralBackgroundBrush}"/>
             <TextBlock Text="No track playing"
                        HorizontalAlignment="Center"
                        FontSize="18"
