@@ -1,0 +1,56 @@
+/* Layout de la ventana, equivalente a MainWindow.xaml: filas 36px / * / reproductor. */
+body { height: 100vh; display: grid; grid-template-rows: 36px auto 1fr auto; overflow: hidden; }
+
+.titlebar { display: flex; align-items: center; gap: 8px; padding-left: 8px; font-size: 12px; }
+.titlebar img { width: 22px; height: 22px; }
+.caption-buttons { margin-left: auto; display: flex; align-self: stretch; }
+.caption-buttons span { width: 46px; display: grid; place-items: center; }
+.caption-buttons .icon { font-size: 14px; }
+
+.navview { display: flex; align-items: center; gap: 4px; padding: 4px 8px; }
+.navview .settings { margin-left: auto; }
+.navview .menu-button, .navview .submenu { display: none; }
+
+.content {
+  overflow: auto; background: var(--layer); border-top: 1px solid var(--stroke);
+  display: flex; flex-direction: column;
+}
+.page > * { flex-shrink: 0; }
+.page { padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.page.centered { flex: 1; align-items: center; justify-content: center; text-align: center; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+.now-art { width: min(280px, 60vw, 40vh); }
+.now-art .icon { font-size: 64px; }
+
+/* PlayerControl.xaml */
+.player { border-top: 1px solid var(--stroke); background: var(--layer); padding: 4px 8px 12px; }
+.player .seek { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
+.player .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-top: 4px; }
+.track { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.track .art { width: 48px; flex: none; }
+.track div:last-child { min-width: 0; white-space: nowrap; overflow: hidden; }
+.transport { display: flex; align-items: center; gap: 8px; }
+.transport .button { width: 36px; height: 36px; padding: 0; border-radius: 8px; }
+.transport .button.play { width: 56px; height: 56px; border-radius: 28px; margin: 0 8px; }
+.volume { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.volume .slider { max-width: 120px; }
+
+/* Mismo umbral que CompactPaneWidthThreshold en MainWindow.xaml.cs */
+@media (max-width: 599px) {
+  .navview { flex-wrap: wrap; }
+  .navview .menu-button { display: flex; }
+  .navview > .nav-item:not(.menu-button) { display: none; }
+  .navview.open > .nav-item { display: flex; width: 100%; }
+  .navview.open .submenu { display: block; width: 100%; padding-left: 30px; }
+  .navview.open .settings { margin-left: 0; }
+  .nav-item.selected::after { left: 0; right: auto; top: 10px; bottom: 10px; width: 3px; height: auto; }
+
+  .tabview { display: none; }
+  .page { padding: 12px; }
+  .list-header, .list-item { grid-template-columns: 24px 1fr 48px; }
+  .list-header > :nth-child(3), .list-header > :nth-child(4),
+  .list-item > :nth-child(3), .list-item > :nth-child(4) { display: none; }
+  .player .bar { grid-template-columns: 1fr; justify-items: center; }
+  .volume { display: none; }
+}

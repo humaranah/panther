@@ -1,0 +1,129 @@
+/* Equivalentes HTML de los controles WinUI. Cada bloque indica a cuál imita. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: 14px/20px var(--font); color: var(--text-primary); background: var(--mica); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: default; }
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
+
+/* FontIcon: <i class="icon">&#xE14B;</i> (mismo codepoint que Glyph en XAML) */
+.icon { font-family: "FluentSystemIcons"; font-style: normal; font-size: 20px; line-height: 1; }
+
+/* Button / AccentButtonStyle */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 32px; padding: 5px 11px;
+  background: var(--control); border: 1px solid var(--stroke); border-radius: var(--radius-control);
+}
+.button:hover { background: var(--control-hover); }
+.button.accent { background: var(--accent); color: var(--on-accent); }
+.button.accent:hover { filter: brightness(1.08); }
+
+/* ToggleButton: <button class="button" aria-pressed="false"> */
+.button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.button[aria-pressed="true"]:hover { filter: brightness(1.08); }
+
+/* Slider: <input type="range" class="slider" style="--value: 40%"> */
+.slider { appearance: none; width: 100%; height: 20px; background: transparent; }
+.slider::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--value, 0%), var(--control-strong) var(--value, 0%));
+}
+.slider::-webkit-slider-thumb {
+  appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%;
+  background: var(--accent); border: 4px solid var(--thumb); box-shadow: 0 0 0 1px var(--stroke);
+}
+
+/* NavigationViewItem */
+.nav-item {
+  position: relative; display: flex; align-items: center; gap: 10px;
+  height: 36px; padding: 0 12px; border-radius: var(--radius-control); white-space: nowrap;
+}
+.nav-item:hover { background: var(--subtle-hover); }
+.nav-item.selected::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 0;
+  height: 3px; border-radius: 2px; background: var(--accent);
+}
+
+/* TabView */
+.tabview { display: flex; align-items: flex-end; gap: 2px; padding: 8px 8px 0; }
+.tab {
+  display: flex; align-items: center; gap: 8px; height: 32px; min-width: 120px;
+  padding: 0 12px; border-radius: var(--radius-overlay) var(--radius-overlay) 0 0; color: var(--text-secondary);
+}
+.tab:hover { background: var(--subtle-hover); }
+.tab.selected { background: var(--card); color: var(--text-primary); }
+
+/* ListView */
+.list-header, .list-item {
+  display: grid; grid-template-columns: 32px 2fr 1fr 1fr 56px; gap: 12px; align-items: center;
+  padding: 0 12px; border-radius: var(--radius-control);
+}
+.list-header { height: 32px; font-size: 12px; color: var(--text-secondary); }
+.list-item { height: 40px; }
+.list-item:nth-child(even) { background: var(--subtle-hover); }
+.list-item:hover { background: var(--control-hover); }
+.list-item.playing { color: var(--accent); }
+.list-header > *, .list-item > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* GridView */
+.gridview { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.tile { padding: 8px; background: var(--card); border: 1px solid var(--stroke); border-radius: var(--radius-overlay); }
+.tile:hover { background: var(--control-hover); }
+.tile .art { width: 100%; margin-bottom: 8px; }
+
+/* SettingsCard (CommunityToolkit) */
+.settings-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px;
+  padding: 12px 16px; background: var(--card); border: 1px solid var(--stroke); border-radius: var(--radius-control);
+}
+
+/* Expander: <details class="expander"> con <summary class="settings-card"> */
+.expander > summary { list-style: none; }
+.expander > summary::-webkit-details-marker { display: none; }
+.expander > summary:hover { background: var(--control-hover); }
+.expander[open] > summary { border-radius: var(--radius-control) var(--radius-control) 0 0; }
+.expander[open] .chevron { transform: rotate(180deg); }
+.expander-item {
+  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 16px;
+  background: var(--layer); border: 1px solid var(--stroke); border-top: 0;
+}
+.expander > :last-child { border-radius: 0 0 var(--radius-control) var(--radius-control); }
+.expander-item .path { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.button:disabled { opacity: .4; pointer-events: none; }
+
+/* ProgressRing */
+.progress-ring {
+  display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px;
+  border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ComboBox y ToggleSwitch */
+.combobox {
+  min-width: 180px; height: 32px; padding: 0 8px; font: inherit; color: inherit;
+  background: var(--control); border: 1px solid var(--stroke); border-radius: var(--radius-control);
+}
+.combobox option { background: var(--mica); }
+.toggle {
+  appearance: none; flex: none; width: 40px; height: 20px; border-radius: 10px;
+  border: 1px solid var(--control-strong); position: relative;
+}
+.toggle::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px;
+  border-radius: 50%; background: var(--control-strong); transition: transform .15s;
+}
+.toggle:checked { background: var(--accent); border-color: var(--accent); }
+.toggle:checked::after { background: var(--on-accent); transform: translateX(20px); }
+
+/* Tipografía */
+.title { font-size: 28px; line-height: 36px; font-weight: 600; }
+.subtitle { font-size: 20px; line-height: 28px; font-weight: 600; }
+.caption { font-size: 12px; line-height: 16px; color: var(--text-secondary); }
+.strong { font-weight: 600; }
+
+/* Marcador de carátula */
+.art {
+  display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--radius-overlay);
+  background: var(--control); border: 1px solid var(--stroke); color: var(--text-secondary);
+}
