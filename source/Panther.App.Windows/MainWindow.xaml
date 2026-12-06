@@ -14,7 +14,10 @@
         <MicaBackdrop />
     </Window.SystemBackdrop>
 
-    <Grid x:Name="RootGrid">
+    <Grid x:Name="RootGrid"
+          AllowDrop="True"
+          DragOver="RootGrid_DragOver"
+          Drop="RootGrid_Drop">
         <Grid.RowDefinitions>
             <RowDefinition Height="36" />
             <RowDefinition Height="*" />
@@ -47,6 +50,6 @@
             <Frame x:Name="ContentFrame"/>
         </NavigationView>
 
-        <controls:PlayerControl Grid.Row="2" />
+        <controls:PlayerControl Grid.Row="2" ViewModel="{x:Bind Player}" />
     </Grid>
 </Window>
