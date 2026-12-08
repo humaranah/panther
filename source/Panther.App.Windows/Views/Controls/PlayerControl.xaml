@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Panther.App.Windows.Views.Controls.PlayerControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Panther.App.Windows.Views.Controls"
+    xmlns:converters="using:Panther.App.Windows.Converters"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <converters:SecondsToTimeConverter x:Key="SecondsToTimeConverter" />
+        <converters:VolumeToPercentConverter x:Key="VolumeToPercentConverter" />
+        <converters:BytesToImageConverter x:Key="BytesToImageConverter" />
+    </UserControl.Resources>
+
+    <Border Background="{ThemeResource LayerOnMicaBaseAltFillColorTransparent}"
+            BorderThickness="0,1,0,0"
+            BorderBrush="{ThemeResource FlipViewButtonBorderThemeBrush}"
+            Padding="8,4,8,12">
+        <!-- Por defecto: diseño compacto. Mismo umbral que CompactPaneWidthThreshold en MainWindow.xaml.cs -->
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="LayoutStates">
+                <VisualState x:Name="Compact" />
+                <VisualState x:Name="Wide">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="600" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="TrackPanel.(Grid.Row)" Value="0" />
+                        <Setter Target="TrackPanel.(Grid.ColumnSpan)" Value="1" />
+                        <Setter Target="TrackPanel.HorizontalAlignment" Value="Left" />
+                        <Setter Target="TransportPanel.(Grid.Row)" Value="0" />
+                        <Setter Target="TransportPanel.(Grid.Column)" Value="1" />
+                        <Setter Target="TransportPanel.(Grid.ColumnSpan)" Value="1" />
+                        <Setter Target="VolumePanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
+        <Grid RowSpacing="4">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Posición -->
+            <Grid Grid.Row="0" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           Text="{x:Bind ViewModel.PositionText, Mode=OneWay}"
+                           Width="56"
+                           TextAlignment="Right"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           VerticalAlignment="Center" />
+                <Slider x:Name="PositionSlider"
+                        Grid.Column="1"
+                        Minimum="0"
+                        Maximum="{x:Bind ViewModel.DurationSeconds, Mode=OneWay}"
+                        Value="{x:Bind ViewModel.PositionSeconds, Mode=TwoWay}"
+                        IsEnabled="{x:Bind ViewModel.HasTrack, Mode=OneWay}"
+                        ThumbToolTipValueConverter="{StaticResource SecondsToTimeConverter}"
+                        AutomationProperties.Name="Position"
+                        VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2"
+                           Text="{x:Bind ViewModel.DurationText, Mode=OneWay}"
+                           Width="56"
+                           TextAlignment="Left"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           VerticalAlignment="Center" />
+            </Grid>
+
+            <!-- Pista, controles de reproducción y volumen -->
+            <Grid x:Name="BarGrid" Grid.Row="1" ColumnSpacing="8" RowSpacing="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel x:Name="TrackPanel"
+                            Grid.Row="0"
+                            Grid.ColumnSpan="3"
+                            Orientation="Horizontal"
+                            Spacing="10"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                    <Border Width="48" Height="48"
+                            CornerRadius="4"
+                            Background="{ThemeResource ControlFillColorDefaultBrush}"
+                            BorderThickness="1"
+                            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}">
+                        <Grid>
+                            <!-- Placeholder: stays visible when the track has no cover -->
+                            <FontIcon FontFamily="{StaticResource FluentSystemIconsResizable}"
+                                      Glyph="&#xEC90;"
+                                      FontSize="20"
+                                      Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <Image Source="{x:Bind ViewModel.CoverArt, Mode=OneWay, Converter={StaticResource BytesToImageConverter}}"
+                                   Stretch="UniformToFill"
+                                   AutomationProperties.AccessibilityView="Raw" />
+                        </Grid>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{x:Bind ViewModel.TrackTitle, Mode=OneWay}"
+                                   FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{x:Bind GetSubtitle(ViewModel.ErrorMessage, ViewModel.TrackSubtitle), Mode=OneWay}"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel x:Name="TransportPanel"
+                            Grid.Row="1"
+                            Grid.ColumnSpan="3"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                    <Button CornerRadius="8" Padding="0" Height="36" Width="36"
+                            AutomationProperties.Name="Shuffle"
+                            ToolTipService.ToolTip="Shuffle">
+                        <FontIcon FontFamily="{StaticResource FluentSystemIconsResizable}"
+                                  Glyph="&#xE14B;" />
+                    </Button>
+
+                    <Button CornerRadius="8" Padding="0" Height="36" Width="36"
+                            AutomationProperties.Name="Previous"
+                            ToolTipService.ToolTip="Previous">
+                        <FontIcon FontFamily="{StaticResource FluentSystemIconsResizable}"
+                                  Glyph="&#xEED7;" />
+                    </Button>
+
+                    <Button Margin="8,0" CornerRadius="28" Padding="0" Height="56" Width="56"
+                            Command="{x:Bind ViewModel.TogglePlayPauseCommand}"
+                            AutomationProperties.Name="{x:Bind GetPlayLabel(ViewModel.IsPlaying), Mode=OneWay}"
+                            ToolTipService.ToolTip="{x:Bind GetPlayLabel(ViewModel.IsPlaying), Mode=OneWay}">
+                        <FontIcon FontFamily="{StaticResource FluentSystemIconsResizable}"
+                                  Glyph="{x:Bind GetPlayGlyph(ViewModel.IsPlaying), Mode=OneWay}" />
+                    </Button>
+
+                    <Button CornerRadius="8" Padding="0" Height="36" Width="36"
+                            AutomationProperties.Name="Next"
+                            ToolTipService.ToolTip="Next">
+                        <FontIcon FontFamily="{StaticResource FluentSystemIconsResizable}"
+                                  Glyph="&#xECAC;" />
+                    </Button>
+
+                    <Button CornerRadius="8" Padding="0" Height="36" Width="36"
+                            AutomationProperties.Name="Repeat"
+                            ToolTipService.ToolTip="Repeat">
+                        <FontIcon FontFamily="{StaticResource FluentSystemIconsResizable}"
+                                  Glyph="&#xE135;" />
+                    </Button>
+                </StackPanel>
+
+                <StackPanel x:Name="VolumePanel"
+                            Grid.Row="0"
+                            Grid.Column="2"
+                            Visibility="Collapsed"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center">
+                    <ToggleButton CornerRadius="8" Padding="0" Height="36" Width="36"
+                                  Command="{x:Bind ViewModel.ToggleMuteCommand}"
+                                  IsChecked="{x:Bind ViewModel.IsMuted, Mode=OneWay}"
+                                  AutomationProperties.Name="{x:Bind GetMuteLabel(ViewModel.IsMuted), Mode=OneWay}"
+                                  ToolTipService.ToolTip="{x:Bind GetMuteLabel(ViewModel.IsMuted), Mode=OneWay}">
+                        <FontIcon FontFamily="{StaticResource FluentSystemIconsResizable}"
+                                  Glyph="{x:Bind GetVolumeGlyph(ViewModel.IsMuted), Mode=OneWay}" />
+                    </ToggleButton>
+                    <Slider Width="120"
+                            Minimum="0"
+                            Maximum="1"
+                            StepFrequency="0.01"
+                            Value="{x:Bind ViewModel.Volume, Mode=TwoWay}"
+                            ThumbToolTipValueConverter="{StaticResource VolumeToPercentConverter}"
+                            AutomationProperties.Name="Volume"
+                            VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

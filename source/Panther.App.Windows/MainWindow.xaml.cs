@@ -1,8 +1,17 @@
 using System;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Runtime.InteropServices;
+using Microsoft.UI;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.Storage;
+using Windows.Storage.Pickers;
 using Panther.App.Windows.Views.Pages;
 using Panther.Core.ViewModels;
+using WinRT.Interop;
 
 namespace Panther.App.Windows;
 
@@ -10,6 +19,8 @@ public sealed partial class MainWindow : Window
 {
     private const double CompactPaneWidthThreshold = 600;
     private const string LibraryTagPrefix = "library:";
+    private const int MinimumWindowWidth = 300;
+    private const int MinimumWindowHeight = 300;
 
     private static readonly LibrarySection[] LibrarySections =
     [
@@ -21,19 +32,43 @@ public sealed partial class MainWindow : Window
 
     private bool _isCompactNavigation;
 
-    public MainWindowViewModel ViewModel { get; } = new();
+    private static readonly string[] SupportedExtensions = [".wav", ".flac", ".mp3"];
 
-    public MainWindow()
+    public MainWindowViewModel ViewModel { get; }
+
+    public PlayerViewModel Player => ViewModel.Player;
+
+    public MainWindow(MainWindowViewModel viewModel)
     {
+        ViewModel = viewModel;
         InitializeComponent();
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
 
+        SetMinimumWindowSize(MinimumWindowWidth, MinimumWindowHeight);
+
         SizeChanged += (_, e) => UpdateNavigationPaneDisplayMode(e.Size.Width);
 
         NavigateToPage(ViewModel.CurrentPage);
     }
+
+    private void SetMinimumWindowSize(int width, int height)
+    {
+        var hwnd = WindowNative.GetWindowHandle(this);
+        var windowId = Win32Interop.GetWindowIdFromWindow(hwnd);
+        var appWindow = AppWindow.GetFromWindowId(windowId);
+
+        if (appWindow.Presenter is not OverlappedPresenter presenter)
+            return;
+
+        var scale = GetDpiForWindow(hwnd) / 96.0;
+        presenter.PreferredMinimumWidth = (int)(width * scale);
+        presenter.PreferredMinimumHeight = (int)(height * scale);
+    }
+
+    [DllImport("user32.dll")]
+    private static extern int GetDpiForWindow(nint hWnd);
 
     private void NavigateToPage(ViewModelBase viewModel)
     {
@@ -111,4 +146,47 @@ public sealed partial class MainWindow : Window
         NavigateToPage(ViewModel.CurrentPage);
         SyncLibraryCompactState();
     }
+
+    /// <summary>Lets the user pick an audio file and plays it.</summary>
+    public async Task PickAndPlayFileAsync()
+    {
+        var picker = new FileOpenPicker();
+        InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(this));
+        foreach (var extension in SupportedExtensions)
+        {
+            picker.FileTypeFilter.Add(extension);
+        }
+
+        if (await picker.PickSingleFileAsync() is { } file)
+        {
+            await Player.PlayFileAsync(file.Path);
+        }
+    }
+
+    private void RootGrid_DragOver(object sender, DragEventArgs e)
+    {
+        if (e.DataView.Contains(StandardDataFormats.StorageItems))
+        {
+            e.AcceptedOperation = DataPackageOperation.Copy;
+            e.DragUIOverride.Caption = "Play";
+        }
+    }
+
+    private async void RootGrid_Drop(object sender, DragEventArgs e)
+    {
+        if (!e.DataView.Contains(StandardDataFormats.StorageItems))
+        {
+            return;
+        }
+
+        var items = await e.DataView.GetStorageItemsAsync();
+        var file = items.OfType<StorageFile>().FirstOrDefault(IsSupportedAudioFile);
+        if (file is not null)
+        {
+            await Player.PlayFileAsync(file.Path);
+        }
+    }
+
+    private static bool IsSupportedAudioFile(StorageFile file) =>
+        SupportedExtensions.Contains(file.FileType, StringComparer.OrdinalIgnoreCase);
 }
