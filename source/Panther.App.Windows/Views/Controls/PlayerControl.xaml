@@ -12,6 +12,7 @@
     <UserControl.Resources>
         <converters:SecondsToTimeConverter x:Key="SecondsToTimeConverter" />
         <converters:VolumeToPercentConverter x:Key="VolumeToPercentConverter" />
+        <converters:BytesToImageConverter x:Key="BytesToImageConverter" />
     </UserControl.Resources>
 
     <Border Background="{ThemeResource LayerOnMicaBaseAltFillColorTransparent}"
@@ -102,10 +103,16 @@
                             Background="{ThemeResource ControlFillColorDefaultBrush}"
                             BorderThickness="1"
                             BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}">
-                        <FontIcon FontFamily="{StaticResource FluentSystemIconsResizable}"
-                                  Glyph="&#xEC90;"
-                                  FontSize="20"
-                                  Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <Grid>
+                            <!-- Placeholder: stays visible when the track has no cover -->
+                            <FontIcon FontFamily="{StaticResource FluentSystemIconsResizable}"
+                                      Glyph="&#xEC90;"
+                                      FontSize="20"
+                                      Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <Image Source="{x:Bind ViewModel.CoverArt, Mode=OneWay, Converter={StaticResource BytesToImageConverter}}"
+                                   Stretch="UniformToFill"
+                                   AutomationProperties.AccessibilityView="Raw" />
+                        </Grid>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="{x:Bind ViewModel.TrackTitle, Mode=OneWay}"
@@ -170,8 +177,14 @@
                             Spacing="8"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Center">
-                    <FontIcon FontFamily="{StaticResource FluentSystemIconsResizable}"
-                              Glyph="&#xF109;" />
+                    <ToggleButton CornerRadius="8" Padding="0" Height="36" Width="36"
+                                  Command="{x:Bind ViewModel.ToggleMuteCommand}"
+                                  IsChecked="{x:Bind ViewModel.IsMuted, Mode=OneWay}"
+                                  AutomationProperties.Name="{x:Bind GetMuteLabel(ViewModel.IsMuted), Mode=OneWay}"
+                                  ToolTipService.ToolTip="{x:Bind GetMuteLabel(ViewModel.IsMuted), Mode=OneWay}">
+                        <FontIcon FontFamily="{StaticResource FluentSystemIconsResizable}"
+                                  Glyph="{x:Bind GetVolumeGlyph(ViewModel.IsMuted), Mode=OneWay}" />
+                    </ToggleButton>
                     <Slider Width="120"
                             Minimum="0"
                             Maximum="1"

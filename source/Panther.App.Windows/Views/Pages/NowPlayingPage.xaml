@@ -4,11 +4,42 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Panther.App.Windows.Views.Pages"
+    xmlns:conv="using:Panther.App.Windows.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
+    <Page.Resources>
+        <conv:BytesToImageConverter x:Key="BytesToImageConverter" DecodePixelWidth="720"/>
+    </Page.Resources>
+
     <Grid>
+        <!-- Cover size by window size. Height matters too, so a large cover never pushes the
+             buttons out of view. Default (small windows): 200. -->
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="CoverSizeStates">
+                <VisualState x:Name="Small" />
+                <VisualState x:Name="Medium">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="600" MinWindowHeight="680" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="CoverBorder.Width" Value="280" />
+                        <Setter Target="CoverBorder.Height" Value="280" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Large">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="1008" MinWindowHeight="800" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="CoverBorder.Width" Value="360" />
+                        <Setter Target="CoverBorder.Height" Value="360" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
@@ -18,14 +49,35 @@
         <StackPanel Grid.Row="1"
                     HorizontalAlignment="Center"
                     Spacing="16">
-            <Border Width="200" Height="200"
+            <Border x:Name="CoverBorder"
+                    Width="200" Height="200"
                     CornerRadius="8"
-                    Background="{ThemeResource SystemFillColorNeutralBackgroundBrush}"/>
-            <TextBlock Text="No track playing"
-                       HorizontalAlignment="Center"
-                       FontSize="18"
-                       FontWeight="SemiBold"
-                       Opacity="0.6"/>
+                    Background="{ThemeResource SystemFillColorNeutralBackgroundBrush}">
+                <!-- The image sits over the background, which stays visible when there is no cover -->
+                <Image Source="{x:Bind ViewModel.Player.CoverArt, Mode=OneWay, Converter={StaticResource BytesToImageConverter}}"
+                       Stretch="UniformToFill"
+                       AutomationProperties.AccessibilityView="Raw"/>
+            </Border>
+            <StackPanel HorizontalAlignment="Center" Spacing="2">
+                <TextBlock Text="{x:Bind ViewModel.Player.TrackTitle, Mode=OneWay}"
+                           HorizontalAlignment="Center"
+                           TextAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           MaxWidth="400"
+                           FontSize="18"
+                           FontWeight="SemiBold"/>
+                <TextBlock Text="{x:Bind GetSubtitle(ViewModel.Player.ErrorMessage, ViewModel.Player.TrackSubtitle), Mode=OneWay}"
+                           HorizontalAlignment="Center"
+                           TextAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           MaxWidth="400"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                <TextBlock Text="{x:Bind ViewModel.Player.AudioInfo, Mode=OneWay}"
+                           HorizontalAlignment="Center"
+                           Margin="0,6,0,0"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorTertiaryBrush}"/>
+            </StackPanel>
             <Button Content="Open file…"
                     HorizontalAlignment="Center"
                     Click="OpenFile_Click"/>

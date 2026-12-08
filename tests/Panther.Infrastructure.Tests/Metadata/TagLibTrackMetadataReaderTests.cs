@@ -29,6 +29,47 @@ public sealed class TagLibTrackMetadataReaderTests : IDisposable
     }
 
     [Fact]
+    public void Read_FileWithPictures_PrefersTheFrontCover()
+    {
+        byte[] front = [10, 20, 30, 40];
+        byte[] back = [1, 2, 3];
+        var path = CreateWav("covers.wav");
+        using (var file = TagLib.File.Create(path))
+        {
+            file.Tag.Pictures =
+            [
+                new TagLib.Picture(new TagLib.ByteVector(back)) { Type = TagLib.PictureType.BackCover, MimeType = "image/png" },
+                new TagLib.Picture(new TagLib.ByteVector(front)) { Type = TagLib.PictureType.FrontCover, MimeType = "image/png" },
+            ];
+            file.Save();
+        }
+
+        var metadata = _sut.Read(path);
+
+        Assert.Equal(front, metadata.CoverArt);
+    }
+
+    [Fact]
+    public void Read_FileWithoutPictures_HasNoCoverArt()
+    {
+        var path = CreateWav("plain.wav");
+
+        Assert.Null(_sut.Read(path).CoverArt);
+    }
+
+    [Fact]
+    public void Read_WavFile_ReturnsItsAudioProperties()
+    {
+        var path = CreateWav("properties.wav"); // 8 kHz, 16-bit mono
+
+        var metadata = _sut.Read(path);
+
+        Assert.Equal("WAV", metadata.Codec);
+        Assert.Equal(8000, metadata.SampleRateHz);
+        Assert.Equal(128, metadata.BitrateKbps);
+    }
+
+    [Fact]
     public void Read_UntaggedFile_FallsBackToFileName()
     {
         var path = CreateWav("Untitled Song.wav");

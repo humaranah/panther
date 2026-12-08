@@ -34,13 +34,13 @@ public sealed partial class MainWindow : Window
 
     private static readonly string[] SupportedExtensions = [".wav", ".flac", ".mp3"];
 
-    public MainWindowViewModel ViewModel { get; } = new();
+    public MainWindowViewModel ViewModel { get; }
 
-    public PlayerViewModel Player { get; }
+    public PlayerViewModel Player => ViewModel.Player;
 
-    public MainWindow(PlayerViewModel player)
+    public MainWindow(MainWindowViewModel viewModel)
     {
-        Player = player;
+        ViewModel = viewModel;
         InitializeComponent();
 
         ExtendsContentIntoTitleBar = true;

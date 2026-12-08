@@ -42,6 +42,7 @@ public partial class App : Application
         // Resolved lazily from OnLaunched, so GetForCurrentThread() returns the UI thread's queue.
         .AddSingleton<IUiDispatcher>(_ => new DispatcherQueueDispatcher(DispatcherQueue.GetForCurrentThread()))
         .AddSingleton<PlayerViewModel>()
+        .AddSingleton<MainWindowViewModel>()
         .AddSingleton<MainWindow>()
         .BuildServiceProvider();
 }

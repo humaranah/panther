@@ -1,14 +1,54 @@
 using System.ComponentModel;
+using Moq;
+using Panther.Core.Audio.Abstractions;
+using Panther.Core.Services;
+using Panther.Core.Tests.Fakes;
 using Panther.Core.ViewModels;
 
 namespace Panther.Core.Tests.ViewModels;
 
 public class MainWindowViewModelTests
 {
+    private readonly PlayerViewModel _player = new(
+        new Mock<IAudioPlayer>().Object,
+        new Mock<ITrackMetadataReader>().Object,
+        new ImmediateDispatcher());
+
+    private MainWindowViewModel CreateSut() => new(_player);
+
+    [Fact]
+    public void Player_IsTheInstanceGiven()
+    {
+        var sut = CreateSut();
+
+        Assert.Same(_player, sut.Player);
+    }
+
+    [Fact]
+    public void NowPlayingPage_SharesThePlayerWithTheWindow()
+    {
+        var sut = CreateSut();
+        sut.NavigateTo("library");
+
+        sut.NavigateTo("now-playing");
+
+        var nowPlaying = Assert.IsType<NowPlayingViewModel>(sut.CurrentPage);
+        Assert.Same(_player, nowPlaying.Player);
+    }
+
+    [Fact]
+    public void CurrentPage_Default_SharesThePlayerWithTheWindow()
+    {
+        var sut = CreateSut();
+
+        var nowPlaying = Assert.IsType<NowPlayingViewModel>(sut.CurrentPage);
+        Assert.Same(_player, nowPlaying.Player);
+    }
+
     [Fact]
     public void CurrentPage_DefaultsToNowPlayingViewModel()
     {
-        var sut = new MainWindowViewModel();
+        var sut = CreateSut();
 
         Assert.IsType<NowPlayingViewModel>(sut.CurrentPage);
     }
@@ -20,7 +60,7 @@ public class MainWindowViewModelTests
     [InlineData("now-playing", typeof(NowPlayingViewModel))]
     public void NavigateTo_KnownTag_SwitchesCurrentPageToMatchingViewModel(string tag, Type expectedType)
     {
-        var sut = new MainWindowViewModel();
+        var sut = CreateSut();
 
         sut.NavigateTo(tag);
 
@@ -30,7 +70,7 @@ public class MainWindowViewModelTests
     [Fact]
     public void NavigateTo_UnknownTag_LeavesCurrentPageUnchanged()
     {
-        var sut = new MainWindowViewModel();
+        var sut = CreateSut();
         sut.NavigateTo("library");
         var pageBeforeNavigation = sut.CurrentPage;
 
@@ -42,7 +82,7 @@ public class MainWindowViewModelTests
     [Fact]
     public void NavigateTo_SameTagTwice_ReplacesCurrentPageWithNewInstance()
     {
-        var sut = new MainWindowViewModel();
+        var sut = CreateSut();
         sut.NavigateTo("library");
         var firstInstance = sut.CurrentPage;
 
@@ -55,7 +95,7 @@ public class MainWindowViewModelTests
     [Fact]
     public void NavigateTo_DifferentTag_RaisesPropertyChangedForCurrentPage()
     {
-        var sut = new MainWindowViewModel();
+        var sut = CreateSut();
         var raisedProperties = new List<string?>();
         sut.PropertyChanged += (_, e) => raisedProperties.Add(e.PropertyName);
 
@@ -67,7 +107,7 @@ public class MainWindowViewModelTests
     [Fact]
     public void NavigateTo_UnknownTag_DoesNotRaisePropertyChanged()
     {
-        var sut = new MainWindowViewModel();
+        var sut = CreateSut();
         var raised = false;
         sut.PropertyChanged += (_, _) => raised = true;
 
@@ -79,7 +119,7 @@ public class MainWindowViewModelTests
     [Fact]
     public void WindowTitleAndChromeTitle_AreMutuallyExclusiveBasedOnPlatform()
     {
-        var sut = new MainWindowViewModel();
+        var sut = CreateSut();
 
         if (OperatingSystem.IsWindows())
         {

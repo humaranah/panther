@@ -70,6 +70,64 @@ public class PlayerViewModelTests
         _player.VerifySet(p => p.Volume = 0.25, Times.Once);
     }
 
+    // ---- Mute ----
+
+    [Fact]
+    public void Constructor_StartsUnmuted()
+    {
+        Assert.False(CreateSut().IsMuted);
+    }
+
+    [Fact]
+    public void ToggleMute_SilencesThePlayerButKeepsTheVolumeSetting()
+    {
+        _player.SetupGet(p => p.Volume).Returns(0.6);
+        var sut = CreateSut();
+
+        sut.ToggleMuteCommand.Execute(null);
+
+        Assert.True(sut.IsMuted);
+        Assert.Equal(0.6, sut.Volume);
+        _player.VerifySet(p => p.Volume = 0.0, Times.Once);
+    }
+
+    [Fact]
+    public void ToggleMute_WhenMuted_RestoresThePreviousVolume()
+    {
+        _player.SetupGet(p => p.Volume).Returns(0.6);
+        var sut = CreateSut();
+        sut.ToggleMuteCommand.Execute(null);
+
+        sut.ToggleMuteCommand.Execute(null);
+
+        Assert.False(sut.IsMuted);
+        _player.VerifySet(p => p.Volume = 0.6, Times.Once);
+    }
+
+    [Fact]
+    public void Volume_ChangedWhileMuted_UnmutesAndAppliesTheNewVolume()
+    {
+        var sut = CreateSut();
+        sut.ToggleMuteCommand.Execute(null);
+
+        sut.Volume = 0.3;
+
+        Assert.False(sut.IsMuted);
+        _player.VerifySet(p => p.Volume = 0.3, Times.Once);
+    }
+
+    [Fact]
+    public void ToggleMute_RaisesPropertyChangedForIsMuted()
+    {
+        var sut = CreateSut();
+        var raised = new List<string?>();
+        sut.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        sut.ToggleMuteCommand.Execute(null);
+
+        Assert.Contains(nameof(PlayerViewModel.IsMuted), raised);
+    }
+
     // ---- Playing a file ----
 
     [Fact]
@@ -86,6 +144,31 @@ public class PlayerViewModelTests
         Assert.Equal(125, sut.DurationSeconds);
         Assert.Equal("00:02:05", sut.DurationText);
         Assert.Null(sut.ErrorMessage);
+    }
+
+    [Fact]
+    public async Task PlayFileAsync_ShowsTheCoverArtOfTheTrack()
+    {
+        byte[] cover = [1, 2, 3];
+        _metadata.Setup(m => m.Read(FilePath)).Returns(Metadata with { CoverArt = cover });
+        var sut = CreateSut();
+
+        await sut.PlayFileAsync(FilePath);
+
+        Assert.Same(cover, sut.CoverArt);
+    }
+
+    [Fact]
+    public async Task PlayFileAsync_WhenNextTrackHasNoCover_ClearsThePreviousCover()
+    {
+        _metadata.Setup(m => m.Read(FilePath)).Returns(Metadata with { CoverArt = [1, 2, 3] });
+        _metadata.Setup(m => m.Read("other.mp3")).Returns(Metadata);
+        var sut = CreateSut();
+        await sut.PlayFileAsync(FilePath);
+
+        await sut.PlayFileAsync("other.mp3");
+
+        Assert.Null(sut.CoverArt);
     }
 
     [Theory]
@@ -128,6 +211,23 @@ public class PlayerViewModelTests
 
         Assert.Null(sut.ErrorMessage);
         Assert.True(sut.HasTrack);
+    }
+
+    [Theory]
+    [InlineData("FLAC", 1411, 44100, "FLAC \u00b7 1411 kbps \u00b7 44.1 kHz")]
+    [InlineData("MP3", 320, 48000, "MP3 \u00b7 320 kbps \u00b7 48 kHz")]
+    [InlineData("WAV", 0, 88200, "WAV \u00b7 88.2 kHz")]
+    [InlineData("FLAC", 900, 0, "FLAC \u00b7 900 kbps")]
+    [InlineData("", 0, 0, "")]
+    public async Task PlayFileAsync_ShowsCodecBitrateAndSampleRate(string codec, int bitrate, int sampleRate, string expected)
+    {
+        _metadata.Setup(m => m.Read(FilePath))
+            .Returns(Metadata with { Codec = codec, BitrateKbps = bitrate, SampleRateHz = sampleRate });
+        var sut = CreateSut();
+
+        await sut.PlayFileAsync(FilePath);
+
+        Assert.Equal(expected, sut.AudioInfo);
     }
 
     // ---- Play / pause ----

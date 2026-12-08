@@ -9,6 +9,8 @@ public sealed partial class PlayerControl : UserControl
 {
     private const string PlayGlyph = "\uEE8C";
     private const string PauseGlyph = "\uED5A";
+    private const string VolumeGlyph = "\uF109";
+    private const string MutedGlyph = "\uF113";
 
     public static readonly DependencyProperty ViewModelProperty =
         DependencyProperty.Register(nameof(ViewModel), typeof(PlayerViewModel), typeof(PlayerControl), new PropertyMetadata(null));
@@ -34,6 +36,10 @@ public sealed partial class PlayerControl : UserControl
 
     // The button shows the action it will perform, not the current state.
     private string GetPlayGlyph(bool isPlaying) => isPlaying ? PauseGlyph : PlayGlyph;
+
+    private string GetVolumeGlyph(bool isMuted) => isMuted ? MutedGlyph : VolumeGlyph;
+
+    private string GetMuteLabel(bool isMuted) => isMuted ? "Unmute" : "Mute";
 
     private string GetPlayLabel(bool isPlaying) => isPlaying ? "Pause" : "Play";
 

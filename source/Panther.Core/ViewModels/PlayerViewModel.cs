@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Panther.Core.Audio.Abstractions;
@@ -21,6 +22,7 @@ public partial class PlayerViewModel : ViewModelBase, IDisposable
 
     private string? _currentFilePath;
     private bool _isSeeking;
+    private double _volume;
 
     public PlayerViewModel(IAudioPlayer player, ITrackMetadataReader metadataReader, IUiDispatcher dispatcher)
     {
@@ -28,7 +30,7 @@ public partial class PlayerViewModel : ViewModelBase, IDisposable
         _metadataReader = metadataReader;
         _dispatcher = dispatcher;
 
-        Volume = player.Volume;
+        _volume = player.Volume;
 
         _player.StateChanged += OnStateChanged;
         _player.PositionChanged += OnPositionChanged;
@@ -42,6 +44,14 @@ public partial class PlayerViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     public partial string TrackSubtitle { get; private set; } = string.Empty;
+
+    /// <summary>Encoded cover image of the current track (JPEG, PNG...), or null if it has none.</summary>
+    [ObservableProperty]
+    public partial byte[]? CoverArt { get; private set; }
+
+    /// <summary>Codec, bitrate and sample rate of the current track, e.g. "FLAC · 1411 kbps · 44.1 kHz".</summary>
+    [ObservableProperty]
+    public partial string AudioInfo { get; private set; } = string.Empty;
 
     [ObservableProperty]
     public partial bool HasTrack { get; private set; }
@@ -65,18 +75,33 @@ public partial class PlayerViewModel : ViewModelBase, IDisposable
 
     /// <summary>
     /// Volume in [0.0, 1.0]. The player maps it onto a logarithmic (decibel) scale, so the
-    /// slider value is passed through unchanged.
+    /// slider value is passed through unchanged. Changing it while muted unmutes.
     /// </summary>
     public double Volume
     {
-        get => field;
+        get => _volume;
         set
         {
-            if (SetProperty(ref field, value))
+            if (SetProperty(ref _volume, value))
             {
+                IsMuted = false;
                 _player.Volume = value;
             }
         }
+    }
+
+    /// <summary>
+    /// Whether the output is silenced. The <see cref="Volume"/> setting is kept, so unmuting
+    /// brings back the previous level.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsMuted { get; private set; }
+
+    [RelayCommand]
+    private void ToggleMute()
+    {
+        IsMuted = !IsMuted;
+        _player.Volume = IsMuted ? 0.0 : Volume;
     }
 
     public async Task PlayFileAsync(string filePath, CancellationToken cancellationToken = default)
@@ -102,6 +127,8 @@ public partial class PlayerViewModel : ViewModelBase, IDisposable
         HasTrack = true;
         TrackTitle = metadata.Title;
         TrackSubtitle = BuildSubtitle(metadata);
+        CoverArt = metadata.CoverArt;
+        AudioInfo = BuildAudioInfo(metadata);
         DurationSeconds = _player.Duration?.TotalSeconds ?? 0;
         PositionSeconds = 0;
     }
@@ -196,6 +223,20 @@ public partial class PlayerViewModel : ViewModelBase, IDisposable
 
     private void OnDeviceDisconnected(object? sender, EventArgs e) =>
         _dispatcher.Post(() => ErrorMessage = "The audio device was disconnected.");
+
+    private static string BuildAudioInfo(TrackMetadata metadata)
+    {
+        string[] parts =
+        [
+            metadata.Codec,
+            metadata.BitrateKbps > 0 ? $"{metadata.BitrateKbps} kbps" : string.Empty,
+            metadata.SampleRateHz > 0
+                ? string.Create(CultureInfo.InvariantCulture, $"{metadata.SampleRateHz / 1000.0:0.###} kHz")
+                : string.Empty,
+        ];
+
+        return string.Join(" \u00b7 ", parts.Where(part => part.Length > 0));
+    }
 
     private static string BuildSubtitle(TrackMetadata metadata) =>
         string.Join(" \u2014 ", new[] { metadata.Artist, metadata.Album }.Where(part => !string.IsNullOrWhiteSpace(part)));
