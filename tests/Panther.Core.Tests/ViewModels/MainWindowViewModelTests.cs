@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Moq;
 using Panther.Core.Audio.Abstractions;
+using Panther.Core.Library;
 using Panther.Core.Services;
 using Panther.Core.Tests.Fakes;
 using Panther.Core.ViewModels;
@@ -14,7 +15,26 @@ public class MainWindowViewModelTests
         new Mock<ITrackMetadataReader>().Object,
         new ImmediateDispatcher());
 
-    private MainWindowViewModel CreateSut() => new(_player);
+    private readonly SettingsViewModel _settings = new(
+        new Mock<IMusicFolderStore>().Object,
+        new Mock<ILibraryScanner>().Object,
+        new Mock<ILibraryIndex>().Object,
+        new Mock<IFolderPicker>().Object,
+        new ImmediateDispatcher(),
+        TimeProvider.System,
+        new LibraryDefaults(string.Empty));
+
+    private MainWindowViewModel CreateSut() => new(_player, _settings);
+
+    [Fact]
+    public void SettingsPage_IsAlwaysTheSameInstance()
+    {
+        var sut = CreateSut();
+
+        sut.NavigateTo("settings");
+
+        Assert.Same(_settings, sut.CurrentPage);
+    }
 
     [Fact]
     public void Player_IsTheInstanceGiven()
