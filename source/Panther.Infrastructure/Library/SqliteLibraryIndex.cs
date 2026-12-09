@@ -55,6 +55,27 @@ public sealed class SqliteLibraryIndex(LibraryDatabase database, IArtworkStore a
                 ("$uri", location.Uri))),
             cancellationToken);
 
+    public Task<DateTime?> GetLastScanAsync(CancellationToken cancellationToken = default) =>
+        database.RunAsync<DateTime?>(
+            connection =>
+            {
+                using var session = new SqlSession(connection);
+                return session.Scalar("SELECT last_scan_ticks FROM library_state") is long ticks
+                    ? new DateTime(ticks, DateTimeKind.Utc)
+                    : null;
+            },
+            cancellationToken);
+
+    public Task SetLastScanAsync(DateTime utc, CancellationToken cancellationToken = default) =>
+        database.WriteAsync(
+            session => session.Execute(
+                """
+                INSERT INTO library_state (id, last_scan_ticks) VALUES (1, $ticks)
+                ON CONFLICT (id) DO UPDATE SET last_scan_ticks = excluded.last_scan_ticks
+                """,
+                ("$ticks", utc.Ticks)),
+            cancellationToken);
+
     private void Save(SqlSession session, long folderId, ScannedTrack track)
     {
         if (track.File is not { } file)

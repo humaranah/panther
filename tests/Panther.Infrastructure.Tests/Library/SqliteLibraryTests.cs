@@ -239,6 +239,47 @@ public sealed class SqliteLibraryTests : IAsyncLifetime
             () => new SqliteLibraryCatalog(CreateDatabase()).GetSongsAsync());
     }
 
+    [Fact]
+    public async Task GetLastScanAsync_ReturnsTheLatestOneSet()
+    {
+        Assert.Null(await _index.GetLastScanAsync());
+        var latest = new DateTime(2026, 5, 6, 7, 8, 9, DateTimeKind.Utc);
+
+        await _index.SetLastScanAsync(latest.AddDays(-1));
+        await _index.SetLastScanAsync(latest);
+
+        var stored = await _index.GetLastScanAsync();
+        Assert.Equal(latest, stored);
+        Assert.Equal(DateTimeKind.Utc, stored!.Value.Kind);
+    }
+
+    [Fact]
+    public async Task TryAddDefaultFolderAsync_EmptyLibrary_AddsItOnlyOnce()
+    {
+        await _folders.RemoveFolderAsync(_folderId);
+        var music = Path.Combine(_directory, "Music");
+
+        Assert.True(await _folders.TryAddDefaultFolderAsync(music));
+        var added = Assert.Single(await _folders.GetFoldersAsync());
+        Assert.Equal(music, added.Path);
+
+        await _folders.RemoveFolderAsync(added.Id);
+        Assert.False(await _folders.TryAddDefaultFolderAsync(music));
+        Assert.Empty(await _folders.GetFoldersAsync());
+    }
+
+    [Fact]
+    public async Task TryAddDefaultFolderAsync_LibraryWithFolders_DoesNotAddItEvenLater()
+    {
+        var music = Path.Combine(_directory, "Music");
+
+        Assert.False(await _folders.TryAddDefaultFolderAsync(music));
+        await _folders.RemoveFolderAsync(_folderId);
+
+        Assert.False(await _folders.TryAddDefaultFolderAsync(music));
+        Assert.Empty(await _folders.GetFoldersAsync());
+    }
+
     private LibraryDatabase CreateDatabase() => new(Path.Combine(_directory, "library.db"));
 
     private Task Save(params ScannedTrack[] tracks) => _index.SaveAsync(_folderId, tracks);

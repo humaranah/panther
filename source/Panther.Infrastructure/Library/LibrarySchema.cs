@@ -136,8 +136,22 @@ internal static class LibrarySchema
              WHERE al.artist_id IS NOT NULL AND t.is_missing = 0;
         """;
 
+    private const string Version2 = """
+        CREATE TABLE library_state (
+            id              INTEGER PRIMARY KEY CHECK (id = 1),
+            last_scan_ticks INTEGER NOT NULL
+        );
+        """;
+
+    // Things done once per library, which must not be repeated after the user undoes them.
+    private const string Version3 = """
+        CREATE TABLE completed_setup (
+            step TEXT PRIMARY KEY
+        ) WITHOUT ROWID;
+        """;
+
     /// <summary>
     /// One script per schema version, applied in order. Never edit a released script: append a new one.
     /// </summary>
-    public static IReadOnlyList<string> Migrations { get; } = [Version1];
+    public static IReadOnlyList<string> Migrations { get; } = [Version1, Version2, Version3];
 }

@@ -18,6 +18,8 @@
     <WinUISDKReferences>false</WinUISDKReferences>
     <EnableMsixTooling>true</EnableMsixTooling>
     <Nullable>enable</Nullable>
+    <!-- Lets the CsWinRT generator emit what the trimmed app needs; see WinRTExposedTypes.cs. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
@@ -43,6 +45,11 @@
     <Content Include="Assets\Wide310x150Logo.scale-200.png" />
     <Content Include="Assets\Fonts\FluentSystemIcons-Resizable.ttf" />
     <Content Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" />
+  </ItemGroup>
+
+  <!-- TagLib creates its file and tag types by reflection, which trimming would remove. -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="TagLibSharp" />
   </ItemGroup>
 
   <ItemGroup>

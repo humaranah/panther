@@ -3,17 +3,110 @@
     x:Class="Panther.App.Windows.Views.Pages.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:Panther.App.Windows.Views.Pages"
+    xmlns:conv="using:Panther.App.Windows.Converters"
+    xmlns:vm="using:Panther.Core.ViewModels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Grid>
-        <TextBlock Text="Settings"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"
-                   FontSize="18"
-                   FontWeight="SemiBold"
-                   Opacity="0.6"/>
-    </Grid>
+    <Page.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+
+        <Style x:Key="SectionIcon" TargetType="FontIcon">
+            <Setter Property="FontFamily" Value="{StaticResource FluentSystemIconsResizable}"/>
+            <Setter Property="FontSize" Value="16"/>
+        </Style>
+
+        <DataTemplate x:Key="FolderTemplate" x:DataType="vm:MusicFolderItem">
+            <Grid ColumnSpacing="12" Padding="0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <FontIcon Style="{StaticResource SectionIcon}" Glyph="&#xE8EB;"/>
+                <TextBlock Grid.Column="1"
+                           Text="{x:Bind Path}"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTipService.ToolTip="{x:Bind Path}"/>
+                <Button Grid.Column="2"
+                        Command="{x:Bind RemoveCommand}"
+                        CommandParameter="{x:Bind Folder}"
+                        ToolTipService.ToolTip="Remove folder"
+                        AutomationProperties.Name="Remove folder">
+                    <FontIcon Style="{StaticResource SectionIcon}" Glyph="&#xE66D;"/>
+                </Button>
+            </Grid>
+        </DataTemplate>
+    </Page.Resources>
+
+    <ScrollViewer>
+        <!-- The Grid takes the whole width, so the panel is centered once it reaches its maximum. -->
+        <Grid>
+            <StackPanel Spacing="8" Padding="24" MaxWidth="1000">
+                <TextBlock Text="Settings" Style="{StaticResource TitleTextBlockStyle}"/>
+                <TextBlock Text="Library" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,8,0,0"/>
+
+                <Expander HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Stretch"
+                          IsExpanded="True">
+                    <Expander.Header>
+                        <StackPanel Padding="0,8">
+                            <TextBlock Text="Music folders"/>
+                            <TextBlock Text="{x:Bind ViewModel.FolderCountText, Mode=OneWay}"
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       Opacity="0.7"/>
+                        </StackPanel>
+                    </Expander.Header>
+                    <StackPanel Spacing="8">
+                        <ItemsControl ItemsSource="{x:Bind ViewModel.Folders}"
+                                      ItemTemplate="{StaticResource FolderTemplate}"
+                                      IsTabStop="False"/>
+                        <Button Command="{x:Bind ViewModel.AddFolderCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Style="{StaticResource SectionIcon}" Glyph="&#xE8ED;"/>
+                                <TextBlock Text="Add folder"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Expander>
+
+                <Grid Padding="16"
+                      ColumnSpacing="12"
+                      CornerRadius="{ThemeResource ControlCornerRadius}"
+                      Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                      BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                      BorderThickness="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Update library"/>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ProgressRing Width="14" Height="14" MinWidth="14" MinHeight="14"
+                                          IsActive="{x:Bind ViewModel.IsScanning, Mode=OneWay}"
+                                          Visibility="{x:Bind ViewModel.IsScanning, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"/>
+                            <TextBlock Text="{x:Bind ViewModel.ScanStatus, Mode=OneWay}"
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       Opacity="0.7"
+                                       AutomationProperties.LiveSetting="Polite"/>
+                        </StackPanel>
+                        <TextBlock Text="{x:Bind ViewModel.ScanDetails, Mode=OneWay}"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   TextWrapping="Wrap"
+                                   IsTextSelectionEnabled="True"
+                                   Opacity="0.7"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" VerticalAlignment="Center" Command="{x:Bind ViewModel.RefreshCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Style="{StaticResource SectionIcon}" Glyph="&#xE171;"/>
+                            <TextBlock Text="Refresh now"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
 </Page>

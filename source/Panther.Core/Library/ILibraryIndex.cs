@@ -14,4 +14,9 @@ public interface ILibraryIndex
 
     /// <summary>Hides tracks whose file is gone, without forgetting their user data.</summary>
     Task MarkMissingAsync(IReadOnlyCollection<TrackLocation> locations, CancellationToken cancellationToken = default);
+
+    /// <summary>When the last complete scan finished, or null if there has been none.</summary>
+    Task<DateTime?> GetLastScanAsync(CancellationToken cancellationToken = default);
+
+    Task SetLastScanAsync(DateTime utc, CancellationToken cancellationToken = default);
 }
