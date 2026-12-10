@@ -1,6 +1,8 @@
 namespace Panther.Core.Library;
 
 /// <summary>A row of a song list. It only holds what lists show, so large libraries stay light.</summary>
+/// <param name="ArtworkPath">Image file with the cover of the song, or null if it has none.</param>
+/// <param name="SortKey">What the song list is ordered by: the title, or its sort tag, without case or accents.</param>
 public sealed record SongItem(
     long Id,
     TrackLocation Location,
@@ -9,7 +11,9 @@ public sealed record SongItem(
     string? Album,
     int? DiscNumber,
     int? TrackNumber,
-    TimeSpan Duration);
+    TimeSpan Duration,
+    string? ArtworkPath,
+    string SortKey);
 
 /// <param name="Artist">The album artist, or null if unknown.</param>
 /// <param name="ArtworkPath">Image file with the cover of the album, or null if none of its tracks has one.</param>

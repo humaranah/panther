@@ -20,7 +20,6 @@ public partial class PlayerViewModel : ViewModelBase, IDisposable
     private readonly ITrackMetadataReader _metadataReader;
     private readonly IUiDispatcher _dispatcher;
 
-    private string? _currentFilePath;
     private bool _isSeeking;
     private double _volume;
 
@@ -52,6 +51,10 @@ public partial class PlayerViewModel : ViewModelBase, IDisposable
     /// <summary>Codec, bitrate and sample rate of the current track, e.g. "FLAC · 1411 kbps · 44.1 kHz".</summary>
     [ObservableProperty]
     public partial string AudioInfo { get; private set; } = string.Empty;
+
+    /// <summary>File of the current track, or null if nothing has been played yet.</summary>
+    [ObservableProperty]
+    public partial string? CurrentFilePath { get; private set; }
 
     [ObservableProperty]
     public partial bool HasTrack { get; private set; }
@@ -123,7 +126,7 @@ public partial class PlayerViewModel : ViewModelBase, IDisposable
         }
 
         var metadata = _metadataReader.Read(filePath);
-        _currentFilePath = filePath;
+        CurrentFilePath = filePath;
         HasTrack = true;
         TrackTitle = metadata.Title;
         TrackSubtitle = BuildSubtitle(metadata);
@@ -144,8 +147,8 @@ public partial class PlayerViewModel : ViewModelBase, IDisposable
             case PlaybackState.Paused:
                 _player.Resume();
                 break;
-            case PlaybackState.Stopped when _currentFilePath is not null:
-                await PlayFileAsync(_currentFilePath);
+            case PlaybackState.Stopped when CurrentFilePath is { } filePath:
+                await PlayFileAsync(filePath);
                 break;
         }
     }

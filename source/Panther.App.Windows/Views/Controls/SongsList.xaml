@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Panther.App.Windows.Views.Controls.SongsList"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="using:Panther.App.Windows.Converters"
+    xmlns:vm="using:Panther.Core.ViewModels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+        <converters:BoolToVisibilityConverter x:Key="InverseBoolToVisibility" Invert="True" />
+        <converters:PathToImageConverter x:Key="PathToImage" />
+        <CollectionViewSource x:Key="GroupedSongs" IsSourceGrouped="True" />
+        <converters:BoolToBrushConverter x:Key="PlayingBrush"
+                                         TrueBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                         FalseBrush="{ThemeResource TextFillColorPrimaryBrush}" />
+
+        <!-- Both templates share the first columns with the header. The wide one adds artist and album. -->
+        <DataTemplate x:Key="WideRow" x:DataType="vm:SongRow">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="64" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Width="40" Height="40" CornerRadius="4"
+                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+                    <Grid>
+                        <FontIcon FontFamily="{StaticResource FluentSystemIconsResizable}" Glyph="&#xEC90;" FontSize="18"
+                                  Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                  Visibility="{x:Bind IsPlaying, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}" />
+                        <Image Source="{x:Bind ArtworkPath, Converter={StaticResource PathToImage}}"
+                               Stretch="UniformToFill" AutomationProperties.AccessibilityView="Raw" />
+                        <Border Background="#99000000" CornerRadius="4"
+                                Visibility="{x:Bind IsPlaying, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                            <FontIcon FontFamily="{StaticResource FluentSystemIconsResizable}" Glyph="&#xF109;" FontSize="18"
+                                      Foreground="White" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <TextBlock Grid.Column="1" Text="{x:Bind Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           Foreground="{x:Bind IsPlaying, Mode=OneWay, Converter={StaticResource PlayingBrush}}" />
+                <TextBlock Grid.Column="2" Text="{x:Bind Artist}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           Foreground="{x:Bind IsPlaying, Mode=OneWay, Converter={StaticResource PlayingBrush}}" />
+                <TextBlock Grid.Column="3" Text="{x:Bind Album}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           Foreground="{x:Bind IsPlaying, Mode=OneWay, Converter={StaticResource PlayingBrush}}" />
+                <TextBlock Grid.Column="4" Text="{x:Bind DurationText}" VerticalAlignment="Center"
+                           Foreground="{x:Bind IsPlaying, Mode=OneWay, Converter={StaticResource PlayingBrush}}" />
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="CompactRow" x:DataType="vm:SongRow">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="64" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Width="40" Height="40" CornerRadius="4"
+                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+                    <Grid>
+                        <FontIcon FontFamily="{StaticResource FluentSystemIconsResizable}" Glyph="&#xEC90;" FontSize="18"
+                                  Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                  Visibility="{x:Bind IsPlaying, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}" />
+                        <Image Source="{x:Bind ArtworkPath, Converter={StaticResource PathToImage}}"
+                               Stretch="UniformToFill" AutomationProperties.AccessibilityView="Raw" />
+                        <Border Background="#99000000" CornerRadius="4"
+                                Visibility="{x:Bind IsPlaying, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                            <FontIcon FontFamily="{StaticResource FluentSystemIconsResizable}" Glyph="&#xF109;" FontSize="18"
+                                      Foreground="White" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis"
+                               Foreground="{x:Bind IsPlaying, Mode=OneWay, Converter={StaticResource PlayingBrush}}" />
+                    <TextBlock Text="{x:Bind Artist}" TextTrimming="CharacterEllipsis"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="{x:Bind DurationText}" VerticalAlignment="Center"
+                           Foreground="{x:Bind IsPlaying, Mode=OneWay, Converter={StaticResource PlayingBrush}}" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid RowSpacing="4" Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <InfoBar Grid.Row="0" Severity="Error" IsClosable="False" Margin="16,8,16,0"
+                     IsOpen="{x:Bind HasText(ViewModel.ErrorMessage), Mode=OneWay}"
+                     Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" />
+
+            <!-- Header: same columns as the rows, plus the padding of a list item. -->
+            <Grid x:Name="HeaderGrid" Grid.Row="1" Margin="16,12,16,4" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="64" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="1" Text="Title" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock x:Name="ArtistHeader" Grid.Column="2" Text="Artist" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock x:Name="AlbumHeader" Grid.Column="3" Text="Album" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock x:Name="TimeHeader" Grid.Column="4" Text="Time" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Grid>
+
+            <ListView x:Name="SongsListView"
+                      Grid.Row="2"
+                      ItemTemplate="{StaticResource WideRow}"
+                      SelectionMode="Single"
+                      IsDoubleTapEnabled="True"
+                      DoubleTapped="SongsListView_DoubleTapped"
+                      KeyDown="SongsListView_KeyDown"
+                      Padding="0,0,0,8">
+                <ListView.GroupStyle>
+                    <GroupStyle HidesIfEmpty="True">
+                        <GroupStyle.HeaderContainerStyle>
+                            <Style TargetType="ListViewHeaderItem">
+                                <Setter Property="MinHeight" Value="32" />
+                                <Setter Property="Margin" Value="0,8,0,0" />
+                                <Setter Property="Padding" Value="16,0,16,0" />
+                                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                                <Setter Property="VerticalContentAlignment" Value="Center" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListViewHeaderItem">
+                                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                                              Content="{TemplateBinding Content}"
+                                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.HeaderContainerStyle>
+                        <GroupStyle.HeaderTemplate>
+                            <DataTemplate x:DataType="vm:SongGroup">
+                                <TextBlock Text="{x:Bind Key}" Style="{StaticResource BodyStrongTextBlockStyle}"
+                                           VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </GroupStyle.HeaderTemplate>
+                    </GroupStyle>
+                </ListView.GroupStyle>
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="MinHeight" Value="56" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+            </ListView>
+        </Grid>
+
+        <TextBlock Text="No songs in library"
+                   Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                   FontSize="18" FontWeight="SemiBold" Opacity="0.6" />
+    </Grid>
+</UserControl>

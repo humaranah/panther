@@ -2,14 +2,20 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Panther.Core.ViewModels;
 
-public partial class LibraryViewModel : ViewModelBase
+/// <summary>The Library page. It lives as long as the app, so the section and the lists are kept between visits.</summary>
+public partial class LibraryViewModel(SongsViewModel songs) : ViewModelBase
 {
+    public SongsViewModel Songs { get; } = songs;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(EmptyMessage))]
+    [NotifyPropertyChangedFor(nameof(IsSongsSelected))]
     private LibrarySection _selectedSection = LibrarySection.Songs;
 
     [ObservableProperty]
     private bool _isCompactLayout;
+
+    public bool IsSongsSelected => SelectedSection == LibrarySection.Songs;
 
     public string EmptyMessage => SelectedSection switch
     {

@@ -16,6 +16,12 @@ public sealed record ScanResult(
 public interface ILibraryScanner
 {
     /// <summary>
+    /// Raised when a scan has added, updated or hidden tracks, so lists can be reloaded. It is raised once per
+    /// scan, also if the scan is cancelled after saving something, and from a background thread.
+    /// </summary>
+    event EventHandler? LibraryChanged;
+
+    /// <summary>
     /// Brings the library up to date with the music folders, reading only new or changed files.
     /// Cancelling keeps what was already saved.
     /// </summary>

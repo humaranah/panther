@@ -147,6 +147,31 @@ public class PlayerViewModelTests
     }
 
     [Fact]
+    public async Task PlayFileAsync_PublishesTheFileBeingPlayed()
+    {
+        var sut = CreateSut();
+        var raised = new List<string?>();
+        sut.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        await sut.PlayFileAsync(FilePath);
+
+        Assert.Equal(FilePath, sut.CurrentFilePath);
+        Assert.Contains(nameof(PlayerViewModel.CurrentFilePath), raised);
+    }
+
+    [Fact]
+    public async Task PlayFileAsync_Failing_KeepsThePreviousFile()
+    {
+        var sut = CreateSut();
+        await sut.PlayFileAsync(FilePath);
+        _player.Setup(p => p.PlayAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ThrowsAsync(new IOException("broken"));
+
+        await sut.PlayFileAsync(@"C:\music\other.flac");
+
+        Assert.Equal(FilePath, sut.CurrentFilePath);
+    }
+
+    [Fact]
     public async Task PlayFileAsync_ShowsTheCoverArtOfTheTrack()
     {
         byte[] cover = [1, 2, 3];

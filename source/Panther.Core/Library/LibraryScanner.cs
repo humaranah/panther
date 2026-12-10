@@ -14,6 +14,8 @@ public sealed class LibraryScanner(
 
     private readonly SemaphoreSlim _oneScanAtATime = new(1);
 
+    public event EventHandler? LibraryChanged;
+
     /// <summary>A file to read, with the folder it belongs to.</summary>
     private sealed record PendingFile(long FolderId, string Path, bool IsNew);
 
@@ -46,16 +48,28 @@ public sealed class LibraryScanner(
     private async Task<ScanResult> ScanFoldersAsync(IProgress<ScanProgress>? progress, CancellationToken cancellationToken)
     {
         var tally = new Tally();
-        List<PendingFile> pending = [];
 
-        foreach (var group in GroupNested(await folders.GetFoldersAsync(cancellationToken)))
+        try
         {
-            pending.AddRange(await CompareAsync(group, tally, cancellationToken));
-        }
+            List<PendingFile> pending = [];
 
-        await ReadAndSaveAsync(pending, tally, progress, cancellationToken);
-        await index.SetLastScanAsync(DateTime.UtcNow, cancellationToken);
-        return tally.ToResult();
+            foreach (var group in GroupNested(await folders.GetFoldersAsync(cancellationToken)))
+            {
+                pending.AddRange(await CompareAsync(group, tally, cancellationToken));
+            }
+
+            await ReadAndSaveAsync(pending, tally, progress, cancellationToken);
+            await index.SetLastScanAsync(DateTime.UtcNow, cancellationToken);
+            return tally.ToResult();
+        }
+        finally
+        {
+            // What was saved before a failure or a cancellation is already in the library.
+            if (tally.Added + tally.Updated + tally.Missing > 0)
+            {
+                LibraryChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
     }
 
     /// <summary>

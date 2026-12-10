@@ -24,7 +24,12 @@ public class MainWindowViewModelTests
         TimeProvider.System,
         new LibraryDefaults(string.Empty));
 
-    private MainWindowViewModel CreateSut() => new(_player, _settings);
+    private readonly LibraryViewModel _library;
+
+    public MainWindowViewModelTests() => _library = new LibraryViewModel(new SongsViewModel(
+        new Mock<ILibraryCatalog>().Object, new Mock<ILibraryScanner>().Object, _player, new ImmediateDispatcher()));
+
+    private MainWindowViewModel CreateSut() => new(_player, _settings, _library);
 
     [Fact]
     public void SettingsPage_IsAlwaysTheSameInstance()
@@ -100,15 +105,27 @@ public class MainWindowViewModelTests
     }
 
     [Fact]
-    public void NavigateTo_SameTagTwice_ReplacesCurrentPageWithNewInstance()
+    public void LibraryPage_IsAlwaysTheSameInstance()
     {
         var sut = CreateSut();
+
         sut.NavigateTo("library");
+        sut.NavigateTo("playlists");
+        sut.NavigateTo("library");
+
+        Assert.Same(_library, sut.CurrentPage);
+    }
+
+    [Fact]
+    public void NavigateTo_SameTagTwice_ReplacesPlaylistsPageWithNewInstance()
+    {
+        var sut = CreateSut();
+        sut.NavigateTo("playlists");
         var firstInstance = sut.CurrentPage;
 
-        sut.NavigateTo("library");
+        sut.NavigateTo("playlists");
 
-        Assert.IsType<LibraryViewModel>(sut.CurrentPage);
+        Assert.IsType<PlaylistsViewModel>(sut.CurrentPage);
         Assert.NotSame(firstInstance, sut.CurrentPage);
     }
 

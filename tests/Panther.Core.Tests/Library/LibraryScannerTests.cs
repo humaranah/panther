@@ -202,6 +202,50 @@ public class LibraryScannerTests
             It.Is<DateTime>(time => time >= before && time <= DateTime.UtcNow), It.IsAny<CancellationToken>()));
     }
 
+    [Fact]
+    public async Task ScanAsync_FindingChanges_RaisesLibraryChangedOnceBeforeReturning()
+    {
+        SetFiles(Root, Audio("a.flac"), Audio("b.flac"));
+        var scanner = CreateScanner();
+        var raised = 0;
+        scanner.LibraryChanged += (_, _) => raised++;
+
+        await scanner.ScanAsync();
+
+        Assert.Equal(1, raised);
+    }
+
+    [Fact]
+    public async Task ScanAsync_WithoutChanges_DoesNotRaiseLibraryChanged()
+    {
+        SetFiles(Root, Audio("a.flac"));
+        SetIndexed(1, ("a.flac", new IndexedFile(Stamp, false)));
+        var scanner = CreateScanner();
+        var raised = false;
+        scanner.LibraryChanged += (_, _) => raised = true;
+
+        await scanner.ScanAsync();
+
+        Assert.False(raised);
+    }
+
+    [Fact]
+    public async Task ScanAsync_CancelledAfterSavingSomething_RaisesLibraryChanged()
+    {
+        SetFiles(Root, [.. Enumerable.Range(0, 150).Select(i => Audio($"{i}.flac"))]);
+        using var cancellation = new CancellationTokenSource();
+        _index.Setup(i => i.SaveAsync(It.IsAny<long>(), It.IsAny<IReadOnlyCollection<ScannedTrack>>(), It.IsAny<CancellationToken>()))
+            .Callback(cancellation.Cancel)
+            .Returns(Task.CompletedTask);
+        var scanner = CreateScanner();
+        var raised = false;
+        scanner.LibraryChanged += (_, _) => raised = true;
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => scanner.ScanAsync(cancellationToken: cancellation.Token));
+
+        Assert.True(raised);
+    }
+
     private LibraryScanner CreateScanner() => new(_folders.Object, _files.Object, _reader.Object, _index.Object);
 
     private Task<ScanResult> Scan() => CreateScanner().ScanAsync();

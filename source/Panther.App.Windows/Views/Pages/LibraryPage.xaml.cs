@@ -6,7 +6,7 @@ namespace Panther.App.Windows.Views.Pages;
 
 public sealed partial class LibraryPage : Page
 {
-    public LibraryViewModel ViewModel { get; private set; } = new();
+    public LibraryViewModel? ViewModel { get; private set; }
 
     public LibraryPage() => InitializeComponent();
 

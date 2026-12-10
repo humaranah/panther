@@ -2,7 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Panther.Core.ViewModels;
 
-public partial class MainWindowViewModel(PlayerViewModel player, SettingsViewModel settings) : ViewModelBase
+public partial class MainWindowViewModel(PlayerViewModel player, SettingsViewModel settings, LibraryViewModel library) : ViewModelBase
 {
     private const string AppName = "Panther";
 
@@ -18,7 +18,7 @@ public partial class MainWindowViewModel(PlayerViewModel player, SettingsViewMod
     public void NavigateTo(string tag) => CurrentPage = tag switch
     {
         "now-playing" => new NowPlayingViewModel(Player),
-        "library"     => new LibraryViewModel(),
+        "library"     => library,
         "playlists"   => new PlaylistsViewModel(),
         "settings"    => settings,
         _             => CurrentPage

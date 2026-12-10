@@ -29,8 +29,10 @@ public sealed class SqliteLibraryCatalog(LibraryDatabase database) : ILibraryCat
 
         return QueryAsync(
             $"""
-            SELECT t.id, t.source, t.uri, t.title, t.artist_display, al.title, t.disc_number, t.track_number, t.duration_ms
-              FROM tracks t LEFT JOIN albums al ON al.id = t.album_id
+            SELECT t.id, t.source, t.uri, t.title, t.artist_display, al.title, t.disc_number, t.track_number, t.duration_ms, w.path, t.sort_key
+              FROM tracks t
+              LEFT JOIN albums al ON al.id = t.album_id
+              LEFT JOIN artwork w ON w.id = t.artwork_id
              WHERE {string.Join(" AND ", conditions)}
              ORDER BY {order}, t.id
             """,
@@ -42,7 +44,9 @@ public sealed class SqliteLibraryCatalog(LibraryDatabase database) : ILibraryCat
                 Text(row, 5),
                 Number(row, 6),
                 Number(row, 7),
-                TimeSpan.FromMilliseconds(row.GetInt64(8))),
+                TimeSpan.FromMilliseconds(row.GetInt64(8)),
+                Text(row, 9),
+                row.GetString(10)),
             cancellationToken,
             [.. parameters]);
     }

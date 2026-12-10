@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Panther.App.Windows.Views.Pages"
     xmlns:conv="using:Panther.App.Windows.Converters"
+    xmlns:controls="using:Panther.App.Windows.Views.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
@@ -22,14 +23,7 @@
                     <TabViewItem.IconSource>
                         <SymbolIconSource Symbol="MusicInfo"/>
                     </TabViewItem.IconSource>
-                    <Grid>
-                        <TextBlock Text="No songs in library"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   FontSize="18"
-                                   FontWeight="SemiBold"
-                                   Opacity="0.6"/>
-                    </Grid>
+                    <controls:SongsList ViewModel="{x:Bind ViewModel.Songs, Mode=OneWay}" />
                 </TabViewItem>
 
                 <TabViewItem Header="Albums" IsClosable="False">
@@ -77,7 +71,12 @@
         </TabView>
 
         <Grid Visibility="{x:Bind ViewModel.IsCompactLayout, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+            <controls:SongsList ViewModel="{x:Bind ViewModel.Songs, Mode=OneWay}"
+                                IsCompact="True" 
+                                Margin="0,40,0,0"
+                                Visibility="{x:Bind ViewModel.IsSongsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
             <TextBlock Text="{x:Bind ViewModel.EmptyMessage, Mode=OneWay}"
+                       Visibility="{x:Bind ViewModel.IsSongsSelected, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"
                        FontSize="18"

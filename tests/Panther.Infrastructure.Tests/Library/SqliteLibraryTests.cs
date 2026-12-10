@@ -37,7 +37,7 @@ public sealed class SqliteLibraryTests : IAsyncLifetime
         var song = Assert.Single(await new SqliteLibraryCatalog(CreateDatabase()).GetSongsAsync());
 
         Assert.Equal(
-            new SongItem(song.Id, track.Location, "Midnight Prowl", "The Night Cats, Guest", "Nine Lives", 1, 3, TimeSpan.FromSeconds(90)),
+            new SongItem(song.Id, track.Location, "Midnight Prowl", "The Night Cats, Guest", "Nine Lives", 1, 3, TimeSpan.FromSeconds(90), null, "MIDNIGHT PROWL"),
             song);
     }
 
@@ -169,6 +169,18 @@ public sealed class SqliteLibraryTests : IAsyncLifetime
 
         Assert.Equal(cover, File.ReadAllBytes(path));
         Assert.Equal(1L, Scalar("SELECT COUNT(*) FROM artwork"));
+    }
+
+    [Fact]
+    public async Task GetSongsAsync_ReturnsTheCoverOfEachSong()
+    {
+        byte[] cover = [1, 2, 3];
+        await Save(Track("1.flac", "A", cover: cover), Track("2.flac", "B"));
+
+        var songs = await _catalog.GetSongsAsync();
+
+        Assert.Equal(cover, File.ReadAllBytes(songs.Single(song => song.Title == "A").ArtworkPath!));
+        Assert.Null(songs.Single(song => song.Title == "B").ArtworkPath);
     }
 
     [Fact]
