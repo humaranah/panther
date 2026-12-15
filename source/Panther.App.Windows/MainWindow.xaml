@@ -17,7 +17,8 @@
     <Grid x:Name="RootGrid"
           AllowDrop="True"
           DragOver="RootGrid_DragOver"
-          Drop="RootGrid_Drop">
+          Drop="RootGrid_Drop"
+          PointerPressed="RootGrid_PointerPressed">
         <Grid.RowDefinitions>
             <RowDefinition Height="36" />
             <RowDefinition Height="*" />
@@ -25,7 +26,20 @@
         </Grid.RowDefinitions>
 
         <Grid x:Name="AppTitleBar" Grid.Row="0" Background="Transparent">
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,0">
+                <Button x:Name="BackButton"
+                        Style="{StaticResource SubtleButtonStyle}"
+                        Width="36" Height="32" Padding="0"
+                        Margin="0,0,4,0"
+                        IsEnabled="{x:Bind ViewModel.CanGoBack, Mode=OneWay}"
+                        Click="BackButton_Click"
+                        AutomationProperties.Name="Back"
+                        ToolTipService.ToolTip="Back">
+                    <Button.KeyboardAccelerators>
+                        <KeyboardAccelerator Key="Left" Modifiers="Menu" />
+                    </Button.KeyboardAccelerators>
+                    <FontIcon Glyph="&#xE72B;" FontSize="14" />
+                </Button>
                 <Image Source="/Assets/Square44x44Logo.png"
                        Width="22" Height="22"
                        Margin="0,0,8,0"/>
@@ -42,9 +56,9 @@
                         IsSettingsVisible="True"
                         SelectionChanged="NavigationView_SelectionChanged">
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="Now Playing" Tag="now-playing" Icon="Play" IsSelected="True"/>
+                <NavigationViewItem x:Name="NowPlayingNavItem" Content="Now Playing" Tag="now-playing" Icon="Play" IsSelected="True"/>
                 <NavigationViewItem x:Name="LibraryNavItem" Content="Library" Tag="library" Icon="Library"/>
-                <NavigationViewItem Content="Playlists" Tag="playlists" Icon="List"/>
+                <NavigationViewItem x:Name="PlaylistsNavItem" Content="Playlists" Tag="playlists" Icon="List"/>
             </NavigationView.MenuItems>
 
             <Frame x:Name="ContentFrame"/>

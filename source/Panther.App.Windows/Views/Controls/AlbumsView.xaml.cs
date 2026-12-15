@@ -58,8 +58,6 @@ public sealed partial class AlbumsView : UserControl
         }
     }
 
-    private void BackButton_Click(object sender, RoutedEventArgs e) => ViewModel?.CloseCommand.Execute(null);
-
     private void AlbumSongsListView_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) =>
         Play((e.OriginalSource as FrameworkElement)?.DataContext as SongRow);
 

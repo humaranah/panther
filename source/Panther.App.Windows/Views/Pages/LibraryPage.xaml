@@ -16,7 +16,9 @@
     </Page.Resources>
 
     <Grid>
-        <TabView IsAddTabButtonVisible="False"
+        <TabView x:Name="SectionTabs"
+                 IsAddTabButtonVisible="False"
+                 SelectionChanged="SectionTabs_SelectionChanged"
                  Visibility="{x:Bind ViewModel.IsCompactLayout, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}">
             <TabView.TabItems>
                 <TabViewItem Header="Songs" IsClosable="False">

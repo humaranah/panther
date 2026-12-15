@@ -6,6 +6,7 @@ using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage;
 using Windows.Storage.Pickers;
@@ -31,6 +32,7 @@ public sealed partial class MainWindow : Window
     ];
 
     private bool _isCompactNavigation;
+    private bool _isSyncingSelection;
 
     private static readonly string[] SupportedExtensions = [".wav", ".flac", ".mp3"];
 
@@ -116,8 +118,63 @@ public sealed partial class MainWindow : Window
             library.IsCompactLayout = _isCompactNavigation;
     }
 
+    private void BackButton_Click(object sender, RoutedEventArgs e) => GoBack();
+
+    // The back button of the mouse.
+    private void RootGrid_PointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        if (e.GetCurrentPoint(RootGrid).Properties.IsXButton1Pressed && ViewModel.CanGoBack)
+        {
+            GoBack();
+            e.Handled = true;
+        }
+    }
+
+    private void GoBack()
+    {
+        var page = ViewModel.CurrentPage;
+        ViewModel.GoBack();
+
+        // The page can go back inside itself (an open album), which leaves the page as it is.
+        if (ViewModel.CurrentPage == page)
+        {
+            return;
+        }
+
+        SelectNavigationItemOf(ViewModel.CurrentPage);
+        NavigateToPage(ViewModel.CurrentPage);
+        SyncLibraryCompactState();
+    }
+
+    // Shows the menu item of a page without navigating again, as the selection change handler would do.
+    private void SelectNavigationItemOf(ViewModelBase page)
+    {
+        _isSyncingSelection = true;
+
+        try
+        {
+            NavigationView.SelectedItem = page switch
+            {
+                NowPlayingViewModel => NowPlayingNavItem,
+                LibraryViewModel => LibraryNavItem,
+                PlaylistsViewModel => PlaylistsNavItem,
+                SettingsViewModel => NavigationView.SettingsItem,
+                _ => null
+            };
+        }
+        finally
+        {
+            _isSyncingSelection = false;
+        }
+    }
+
     private void NavigationView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
+        if (_isSyncingSelection)
+        {
+            return;
+        }
+
         if (args.IsSettingsSelected)
         {
             ViewModel.NavigateTo("settings");

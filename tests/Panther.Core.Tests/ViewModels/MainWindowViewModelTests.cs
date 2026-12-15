@@ -170,4 +170,150 @@ public class MainWindowViewModelTests
             Assert.Equal(string.Empty, sut.ChromeTitle);
         }
     }
+
+    private async Task<MainWindowViewModel> CreateSutWithAnOpenAlbumAsync()
+    {
+        var catalog = new Mock<ILibraryCatalog>();
+        catalog.Setup(c => c.GetSongsAsync(It.IsAny<SongFilter?>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        var albums = new AlbumsViewModel(catalog.Object, new Mock<ILibraryScanner>().Object, _player, new ImmediateDispatcher());
+        await albums.OpenCommand.ExecuteAsync(new AlbumRow(new AlbumItem(1, "Black Fur", null, null, 0, null)));
+        var library = new LibraryViewModel(_library.Songs, albums) { SelectedSection = LibrarySection.Albums };
+
+        return new MainWindowViewModel(_player, _settings, library);
+    }
+
+    [Fact]
+    public void CanGoBack_AtTheStart_IsFalse()
+    {
+        var sut = CreateSut();
+
+        Assert.False(sut.CanGoBack);
+    }
+
+    [Fact]
+    public void CanGoBack_AfterNavigatingToAnotherPage_IsTrue()
+    {
+        var sut = CreateSut();
+
+        sut.NavigateTo("library");
+
+        Assert.True(sut.CanGoBack);
+    }
+
+    [Fact]
+    public void CanGoBack_AfterNavigatingToTheSamePage_IsFalse()
+    {
+        var sut = CreateSut();
+
+        sut.NavigateTo("now-playing");
+
+        Assert.False(sut.CanGoBack);
+    }
+
+    [Fact]
+    public void CanGoBack_AfterNavigatingToAnUnknownTag_IsFalse()
+    {
+        var sut = CreateSut();
+
+        sut.NavigateTo("does-not-exist");
+
+        Assert.False(sut.CanGoBack);
+    }
+
+    [Fact]
+    public void NavigateTo_AnotherPage_RaisesCanGoBackChanged()
+    {
+        var sut = CreateSut();
+        var raisedProperties = new List<string?>();
+        sut.PropertyChanged += (_, e) => raisedProperties.Add(e.PropertyName);
+
+        sut.NavigateTo("settings");
+
+        Assert.Contains(nameof(MainWindowViewModel.CanGoBack), raisedProperties);
+    }
+
+    [Fact]
+    public void GoBack_ReturnsToThePreviousPage()
+    {
+        var sut = CreateSut();
+        sut.NavigateTo("settings");
+
+        sut.GoBack();
+
+        Assert.IsType<NowPlayingViewModel>(sut.CurrentPage);
+        Assert.False(sut.CanGoBack);
+    }
+
+    [Fact]
+    public void GoBack_WalksTheHistoryInReverseOrder()
+    {
+        var sut = CreateSut();
+        sut.NavigateTo("library");
+        sut.NavigateTo("settings");
+
+        sut.GoBack();
+        Assert.Same(_library, sut.CurrentPage);
+        Assert.True(sut.CanGoBack);
+
+        sut.GoBack();
+        Assert.IsType<NowPlayingViewModel>(sut.CurrentPage);
+        Assert.False(sut.CanGoBack);
+    }
+
+    [Fact]
+    public void GoBack_RaisesCanGoBackChanged()
+    {
+        var sut = CreateSut();
+        sut.NavigateTo("settings");
+        var raisedProperties = new List<string?>();
+        sut.PropertyChanged += (_, e) => raisedProperties.Add(e.PropertyName);
+
+        sut.GoBack();
+
+        Assert.Contains(nameof(MainWindowViewModel.CanGoBack), raisedProperties);
+        Assert.Contains(nameof(MainWindowViewModel.CurrentPage), raisedProperties);
+    }
+
+    [Fact]
+    public void GoBack_WithoutHistory_DoesNothing()
+    {
+        var sut = CreateSut();
+        var page = sut.CurrentPage;
+
+        sut.GoBack();
+
+        Assert.Same(page, sut.CurrentPage);
+    }
+
+    [Fact]
+    public async Task GoBack_InTheLibraryWithAnOpenAlbum_ClosesTheAlbumBeforeLeavingThePage()
+    {
+        var sut = await CreateSutWithAnOpenAlbumAsync();
+        sut.NavigateTo("library");
+        var library = Assert.IsType<LibraryViewModel>(sut.CurrentPage);
+
+        sut.GoBack();
+
+        Assert.Same(library, sut.CurrentPage);
+        Assert.Null(library.Albums.SelectedAlbum);
+        Assert.True(sut.CanGoBack);
+
+        sut.GoBack();
+
+        Assert.IsType<NowPlayingViewModel>(sut.CurrentPage);
+    }
+
+    [Fact]
+    public async Task GoBack_FromAnotherPage_LeavesTheOpenAlbumForTheNextStep()
+    {
+        var sut = await CreateSutWithAnOpenAlbumAsync();
+        sut.NavigateTo("library");
+        var library = Assert.IsType<LibraryViewModel>(sut.CurrentPage);
+        sut.NavigateTo("settings");
+
+        sut.GoBack();
+
+        Assert.Same(library, sut.CurrentPage);
+        Assert.NotNull(library.Albums.SelectedAlbum);
+    }
 }

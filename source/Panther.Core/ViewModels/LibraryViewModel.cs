@@ -34,4 +34,19 @@ public partial class LibraryViewModel(SongsViewModel songs, AlbumsViewModel albu
         LibrarySection.Genres => "No genres in library",
         _ => string.Empty
     };
+
+    /// <summary>
+    /// Goes back inside the page: closes the open album, if the Albums section is the one shown.
+    /// Returns false when there is nothing to go back to, so the window goes to the previous page.
+    /// </summary>
+    public bool TryGoBack()
+    {
+        if (!IsAlbumsSelected || !Albums.IsAlbumOpen)
+        {
+            return false;
+        }
+
+        Albums.CloseCommand.Execute(null);
+        return true;
+    }
 }

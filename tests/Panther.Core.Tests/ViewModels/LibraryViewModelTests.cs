@@ -160,4 +160,56 @@ public class LibraryViewModelTests
         Assert.Contains(nameof(LibraryViewModel.IsCompactLayout), raisedProperties);
         Assert.DoesNotContain(nameof(LibraryViewModel.EmptyMessage), raisedProperties);
     }
+
+    private static async Task<LibraryViewModel> CreateSutWithAnOpenAlbumAsync()
+    {
+        var album = new AlbumItem(1, "Black Fur", null, null, 0, null);
+        var catalog = new Mock<ILibraryCatalog>();
+        catalog.Setup(c => c.GetSongsAsync(It.IsAny<SongFilter?>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        var albums = new AlbumsViewModel(catalog.Object, Mock.Of<ILibraryScanner>(), CreatePlayer(), new ImmediateDispatcher());
+        await albums.OpenCommand.ExecuteAsync(new AlbumRow(album));
+
+        return new LibraryViewModel(CreateSongs(), albums) { SelectedSection = LibrarySection.Albums };
+    }
+
+    [Fact]
+    public async Task TryGoBack_WithAnOpenAlbumInTheAlbumsSection_ClosesItAndReturnsTrue()
+    {
+        var sut = await CreateSutWithAnOpenAlbumAsync();
+
+        var handled = sut.TryGoBack();
+
+        Assert.True(handled);
+        Assert.Null(sut.Albums.SelectedAlbum);
+    }
+
+    [Fact]
+    public async Task TryGoBack_AfterClosingTheAlbum_ReturnsFalse()
+    {
+        var sut = await CreateSutWithAnOpenAlbumAsync();
+        sut.TryGoBack();
+
+        Assert.False(sut.TryGoBack());
+    }
+
+    [Fact]
+    public void TryGoBack_WithoutAnOpenAlbum_ReturnsFalse()
+    {
+        var sut = CreateSut();
+        sut.SelectedSection = LibrarySection.Albums;
+
+        Assert.False(sut.TryGoBack());
+    }
+
+    [Fact]
+    public async Task TryGoBack_WithAnOpenAlbumButAnotherSectionShown_ReturnsFalseAndKeepsTheAlbum()
+    {
+        var sut = await CreateSutWithAnOpenAlbumAsync();
+        sut.SelectedSection = LibrarySection.Songs;
+
+        var handled = sut.TryGoBack();
+
+        Assert.False(handled);
+        Assert.NotNull(sut.Albums.SelectedAlbum);
+    }
 }
