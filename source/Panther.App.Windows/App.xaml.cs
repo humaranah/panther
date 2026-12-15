@@ -65,6 +65,7 @@ public partial class App : Application
         .AddSingleton<PlayerViewModel>()
         .AddSingleton<SettingsViewModel>()
         .AddSingleton<SongsViewModel>()
+        .AddSingleton<AlbumsViewModel>()
         .AddSingleton<LibraryViewModel>()
         .AddSingleton<MainWindowViewModel>()
         .AddSingleton<MainWindow>()

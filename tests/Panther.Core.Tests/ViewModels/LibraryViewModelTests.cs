@@ -9,24 +9,62 @@ namespace Panther.Core.Tests.ViewModels;
 
 public class LibraryViewModelTests
 {
-    private static LibraryViewModel CreateSut() => new(new SongsViewModel(
-        Mock.Of<ILibraryCatalog>(),
-        Mock.Of<ILibraryScanner>(),
-        new PlayerViewModel(Mock.Of<IAudioPlayer>(), Mock.Of<ITrackMetadataReader>(), new ImmediateDispatcher()),
-        new ImmediateDispatcher()));
+    private static PlayerViewModel CreatePlayer() =>
+        new(Mock.Of<IAudioPlayer>(), Mock.Of<ITrackMetadataReader>(), new ImmediateDispatcher());
+
+    private static SongsViewModel CreateSongs() =>
+        new(Mock.Of<ILibraryCatalog>(), Mock.Of<ILibraryScanner>(), CreatePlayer(), new ImmediateDispatcher());
+
+    private static AlbumsViewModel CreateAlbums() =>
+        new(Mock.Of<ILibraryCatalog>(), Mock.Of<ILibraryScanner>(), CreatePlayer(), new ImmediateDispatcher());
+
+    private static LibraryViewModel CreateSut() => new(CreateSongs(), CreateAlbums());
 
     [Fact]
     public void Songs_IsTheViewModelGiven()
     {
-        var songs = new SongsViewModel(
-            Mock.Of<ILibraryCatalog>(),
-            Mock.Of<ILibraryScanner>(),
-            new PlayerViewModel(Mock.Of<IAudioPlayer>(), Mock.Of<ITrackMetadataReader>(), new ImmediateDispatcher()),
-            new ImmediateDispatcher());
+        var songs = CreateSongs();
 
-        var sut = new LibraryViewModel(songs);
+        var sut = new LibraryViewModel(songs, CreateAlbums());
 
         Assert.Same(songs, sut.Songs);
+    }
+
+    [Fact]
+    public void Albums_IsTheViewModelGiven()
+    {
+        var albums = CreateAlbums();
+
+        var sut = new LibraryViewModel(CreateSongs(), albums);
+
+        Assert.Same(albums, sut.Albums);
+    }
+
+    [Theory]
+    [InlineData(LibrarySection.Songs, false)]
+    [InlineData(LibrarySection.Albums, false)]
+    [InlineData(LibrarySection.Artists, true)]
+    [InlineData(LibrarySection.Genres, true)]
+    public void IsOtherSectionSelected_IsTrueOnlyForSectionsWithoutView(LibrarySection section, bool expected)
+    {
+        var sut = CreateSut();
+
+        sut.SelectedSection = section;
+
+        Assert.Equal(expected, sut.IsOtherSectionSelected);
+    }
+
+    [Theory]
+    [InlineData(LibrarySection.Songs, false)]
+    [InlineData(LibrarySection.Albums, true)]
+    [InlineData(LibrarySection.Artists, false)]
+    public void IsAlbumsSelected_ReflectsSelectedSection(LibrarySection section, bool expected)
+    {
+        var sut = CreateSut();
+
+        sut.SelectedSection = section;
+
+        Assert.Equal(expected, sut.IsAlbumsSelected);
     }
 
     [Fact]

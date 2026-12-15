@@ -26,8 +26,9 @@ public class MainWindowViewModelTests
 
     private readonly LibraryViewModel _library;
 
-    public MainWindowViewModelTests() => _library = new LibraryViewModel(new SongsViewModel(
-        new Mock<ILibraryCatalog>().Object, new Mock<ILibraryScanner>().Object, _player, new ImmediateDispatcher()));
+    public MainWindowViewModelTests() => _library = new LibraryViewModel(
+        new SongsViewModel(new Mock<ILibraryCatalog>().Object, new Mock<ILibraryScanner>().Object, _player, new ImmediateDispatcher()),
+        new AlbumsViewModel(new Mock<ILibraryCatalog>().Object, new Mock<ILibraryScanner>().Object, _player, new ImmediateDispatcher()));
 
     private MainWindowViewModel CreateSut() => new(_player, _settings, _library);
 

@@ -15,3 +15,7 @@ using Panther.Core.ViewModels;
 [assembly: WinRT.GeneratedWinRTExposedExternalType(typeof(SongGroup))]
 [assembly: WinRT.GeneratedWinRTExposedExternalType(typeof(SongGroup[]))]
 [assembly: WinRT.GeneratedWinRTExposedExternalType(typeof(IReadOnlyList<SongGroup>))]
+[assembly: WinRT.GeneratedWinRTExposedExternalType(typeof(AsyncRelayCommand<AlbumRow>))]
+[assembly: WinRT.GeneratedWinRTExposedExternalType(typeof(RelayCommand))]
+[assembly: WinRT.GeneratedWinRTExposedExternalType(typeof(AlbumRow[]))]
+[assembly: WinRT.GeneratedWinRTExposedExternalType(typeof(IReadOnlyList<AlbumRow>))]

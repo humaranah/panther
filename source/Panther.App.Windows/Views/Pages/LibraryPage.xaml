@@ -30,14 +30,7 @@
                     <TabViewItem.IconSource>
                         <SymbolIconSource Symbol="Page2"/>
                     </TabViewItem.IconSource>
-                    <Grid>
-                        <TextBlock Text="No albums in library"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   FontSize="18"
-                                   FontWeight="SemiBold"
-                                   Opacity="0.6"/>
-                    </Grid>
+                    <controls:AlbumsView ViewModel="{x:Bind ViewModel.Albums, Mode=OneWay}" />
                 </TabViewItem>
 
                 <TabViewItem Header="Artists" IsClosable="False">
@@ -75,8 +68,12 @@
                                 IsCompact="True" 
                                 Margin="0,40,0,0"
                                 Visibility="{x:Bind ViewModel.IsSongsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+            <controls:AlbumsView ViewModel="{x:Bind ViewModel.Albums, Mode=OneWay}"
+                                 IsCompact="True"
+                                 Margin="0,40,0,0"
+                                 Visibility="{x:Bind ViewModel.IsAlbumsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
             <TextBlock Text="{x:Bind ViewModel.EmptyMessage, Mode=OneWay}"
-                       Visibility="{x:Bind ViewModel.IsSongsSelected, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
+                       Visibility="{x:Bind ViewModel.IsOtherSectionSelected, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"
                        FontSize="18"
