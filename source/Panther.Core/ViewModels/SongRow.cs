@@ -14,9 +14,6 @@ public sealed partial class SongRow(SongItem song) : ObservableObject
 
     public string Album => Song.Album ?? string.Empty;
 
-    /// <summary>The number of the track in its album, or an empty text if it has none.</summary>
-    public string TrackText => Song.TrackNumber?.ToString() ?? string.Empty;
-
     public string DurationText { get; } = DurationFormat.Format(song.Duration);
 
     /// <summary>Image file with the cover of the song, or null if it has none.</summary>

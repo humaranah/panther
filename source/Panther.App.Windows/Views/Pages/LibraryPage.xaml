@@ -23,14 +23,14 @@
             <TabView.TabItems>
                 <TabViewItem Header="Songs" IsClosable="False">
                     <TabViewItem.IconSource>
-                        <SymbolIconSource Symbol="MusicInfo"/>
+                        <FontIconSource Glyph="&#xE8D6;"/>
                     </TabViewItem.IconSource>
                     <controls:SongsList ViewModel="{x:Bind ViewModel.Songs, Mode=OneWay}" />
                 </TabViewItem>
 
                 <TabViewItem Header="Albums" IsClosable="False">
                     <TabViewItem.IconSource>
-                        <SymbolIconSource Symbol="Page2"/>
+                        <FontIconSource Glyph="&#xE93C;"/>
                     </TabViewItem.IconSource>
                     <controls:AlbumsView ViewModel="{x:Bind ViewModel.Albums, Mode=OneWay}" />
                 </TabViewItem>

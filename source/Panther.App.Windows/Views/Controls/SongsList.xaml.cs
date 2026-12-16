@@ -76,29 +76,8 @@ public sealed partial class SongsList : UserControl
     private static void OnIsCompactChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e) =>
         ((SongsList)sender).ApplyLayout();
 
-    private void ApplyLayout()
-    {
-        var wide = !IsCompact;
-        var resource = wide ? "WideRow" : "CompactRow";
-        SongsListView.ItemTemplate = (DataTemplate)Resources[resource];
-
-        // The header has the columns of the rows. The compact layout drops artist and album, with their gaps.
-        var columns = HeaderGrid.ColumnDefinitions;
-        columns.Clear();
-        columns.Add(new ColumnDefinition { Width = new GridLength(40) });
-        columns.Add(new ColumnDefinition { Width = new GridLength(wide ? 3 : 1, GridUnitType.Star) });
-
-        if (wide)
-        {
-            columns.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });
-            columns.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });
-        }
-
-        columns.Add(new ColumnDefinition { Width = new GridLength(64) });
-
-        ArtistHeader.Visibility = AlbumHeader.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
-        Grid.SetColumn(TimeHeader, wide ? 4 : 2);
-    }
+    private void ApplyLayout() =>
+        SongsListView.ItemTemplate = (DataTemplate)Resources[IsCompact ? "CompactRow" : "WideRow"];
 
     private void SongsListView_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {

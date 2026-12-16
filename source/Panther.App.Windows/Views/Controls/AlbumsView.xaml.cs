@@ -22,7 +22,7 @@ public sealed partial class AlbumsView : UserControl
         set => SetValue(ViewModelProperty, value);
     }
 
-    /// <summary>Compact views show a smaller cover in the header of the open album.</summary>
+    /// <summary>Compact views show smaller covers, in the grid and in the header of the open album.</summary>
     public bool IsCompact
     {
         get => (bool)GetValue(IsCompactProperty);
@@ -48,6 +48,11 @@ public sealed partial class AlbumsView : UserControl
     {
         var view = (AlbumsView)sender;
         view.HeaderCover.Width = view.HeaderCover.Height = view.IsCompact ? 96 : 160;
+        view.AlbumsGrid.ItemTemplate = (DataTemplate)view.Resources[view.IsCompact ? "CompactAlbumTile" : "WideAlbumTile"];
+
+        // The songs of the open album have the columns of the song list.
+        view.SongsHeader.IsCompact = view.IsCompact;
+        view.AlbumSongsListView.ItemTemplate = (DataTemplate)view.Resources[view.IsCompact ? "CompactRow" : "WideRow"];
     }
 
     private void AlbumsGrid_ItemClick(object sender, ItemClickEventArgs e)

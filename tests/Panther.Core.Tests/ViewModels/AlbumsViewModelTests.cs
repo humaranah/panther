@@ -141,17 +141,6 @@ public class AlbumsViewModelTests
     }
 
     [Fact]
-    public async Task OpenCommand_SongsShowTheirTrackNumber()
-    {
-        var sut = CreateSut();
-        await sut.LoadAsync();
-
-        await sut.OpenCommand.ExecuteAsync(sut.Albums[0]);
-
-        Assert.Equal(["1", "2"], sut.SelectedAlbum!.Songs.Select(row => row.TrackText));
-    }
-
-    [Fact]
     public async Task OpenCommand_ShowsYearSongCountAndTotalDuration()
     {
         var sut = CreateSut();
